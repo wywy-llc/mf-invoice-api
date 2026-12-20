@@ -289,6 +289,31 @@ describe('BillingService', () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
       });
 
+      it('1ページ目の応答にpaginationが無いと、2ページ目以降を捨てずに"Unexpected list response: pagination.total_pages is missing."エラー', () => {
+        // テストデータ: paginationを欠く1ページ目の応答
+        const page = buildPage(3);
+        stubUrlFetchPages([
+          makeHttpResponse(200, JSON.stringify({ data: page.data })),
+        ]);
+
+        expect(() =>
+          billingService.getAllBillings('2024-06-01', '2024-06-30')
+        ).toThrow(
+          `Unexpected list response: pagination.total_pages is missing. ${BASE_URL}`
+        );
+      });
+
+      it('fetchAllの応答本文が空だと、undefinedを連結せずに"Unexpected list response: data is not an array."エラー', () => {
+        const page = buildPage(2);
+        stubUrlFetchPages([ok(page)], [[makeHttpResponse(200, '')]]);
+
+        expect(() =>
+          billingService.getAllBillings('2024-06-01', '2024-06-30')
+        ).toThrow(
+          `Unexpected list response: data is not an array. ${BASE_URL}`
+        );
+      });
+
       it('concurrencyが1未満だと、"concurrency must be an integer of 1 or more."エラー', () => {
         expect(() =>
           billingService.getAllBillings(

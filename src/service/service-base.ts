@@ -410,7 +410,9 @@ export class ServiceBase {
     if (!Number.isInteger(maxRetries) || maxRetries < 0) {
       throw new Error('maxRetries must be an integer of 0 or more.');
     }
-    type ListResponse = { data: E[]; pagination: MfInvoiceApi.PaginationData };
+    // processResponseは空本文の時にtrueを返すため、trueも型に含める
+    type ListResponse =
+      { data: E[]; pagination: MfInvoiceApi.PaginationData } | true;
     const urlOf = (page: number) =>
       this.buildListWithRangeUrl(
         baseUrl,
@@ -429,8 +431,14 @@ export class ServiceBase {
       firstUrl,
       maxRetries
     );
-    const pages: E[][] = [first.data];
-    const totalPages = first.pagination?.total_pages ?? 1;
+    // 空本文やpaginationの欠けを黙って1ページ分の結果にせず、例外で知らせる
+    if (first === true || !Number.isInteger(first?.pagination?.total_pages)) {
+      throw new Error(
+        `Unexpected list response: pagination.total_pages is missing. ${firstUrl.split('?')[0]}`
+      );
+    }
+    const pages: E[][] = [ServiceBase.listData(first, firstUrl)];
+    const totalPages = first.pagination.total_pages;
 
     for (let start = 2; start <= totalPages; start += concurrency) {
       const urls: string[] = [];
@@ -457,11 +465,29 @@ export class ServiceBase {
       const responses = UrlFetchApp.fetchAll(requests);
       responses.forEach((res, i) => {
         pages.push(
-          this.processWithRetry<ListResponse>(res, urls[i], maxRetries).data
+          ServiceBase.listData(
+            this.processWithRetry<ListResponse>(res, urls[i], maxRetries),
+            urls[i]
+          )
         );
       });
     }
     return ([] as E[]).concat(...pages);
+  }
+
+  /**
+   * 一覧の応答からdataを取り出す。dataが配列でない応答(空本文など)は例外にする
+   * @param res processResponseの結果
+   * @param reqUrl リクエストURL(エラーメッセージ用)
+   * @returns 応答のdata
+   */
+  private static listData<E>(res: { data: E[] } | true, reqUrl: string): E[] {
+    if (res === true || !Array.isArray(res?.data)) {
+      throw new Error(
+        `Unexpected list response: data is not an array. ${reqUrl.split('?')[0]}`
+      );
+    }
+    return res.data;
   }
 
   /**

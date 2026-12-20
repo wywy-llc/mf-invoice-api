@@ -393,6 +393,7 @@ export class ServiceBase {
    * 1ページ目を取得してtotal_pagesを得た後、2ページ目以降をconcurrency件ずつ
    * UrlFetchApp.fetchAllで並列に取得する。
    * - 429・5xxのページは、そのページだけを逐次に取り直す(待ち時間を挟み、最大maxRetries回)
+   * - 1ページの待ちは最大で60秒 × maxRetriesになり、合計がGASの実行時間の上限(6分)を超えうるので、maxRetriesを大きくする時は注意する
    * - それ以外の4xx、および取り直しても429・5xxのままのページは、processResponseの例外の文言に
    *   ページ番号とURL(クエリを除く)を足して投げる
    * - ページ数に上限は設けない(全件を返す契約のため)。ページ数が多いとGASの実行時間の上限(6分)に

@@ -109,7 +109,7 @@ const billings = client.billings.getAllBillings(from, to, query, perPage, rangeK
 
 **エラー時の挙動**
 
-- 429・5xxになったページは、そのページだけを待ち時間を挟んで逐次に取り直す。待ち時間は n 回目が n 秒で、応答の `Retry-After` が秒数でそれより長ければその秒数を待つ(60秒で頭打ち。短い時は n 秒のまま)。上限回数を超えても失敗したままなら例外を投げる
+- 429・5xxになったページは、そのページだけを待ち時間を挟んで逐次に取り直す。待ち時間は n 回目が n 秒で、応答の `Retry-After` が秒数でそれより長ければその秒数を待つ(60秒で頭打ち。短い時は n 秒のまま)。上限回数を超えても失敗したままなら例外を投げる。1ページの待ちは最大で60秒 × `maxRetries` になる。合計がGASの実行時間の上限(6分)を超えうるので、`maxRetries` を大きくする時は注意する
 - 429・5xx以外の4xxは、取り直さずに例外を投げる
 - 例外の文言は [`getBillings`](#getbillings) と同じ `Request Failed !!. {code}: {body}` の後に、落ちたページ番号とURL(クエリを除く)を `(page {n}: {URL})` の形で足したものになる
 - 応答の本文が空か `pagination.total_pages` を欠く時は `Unexpected list response: pagination.total_pages is missing. {URL}`、2ページ目以降の `data` が配列でない時は `Unexpected list response: data is not an array. {URL}` を投げる

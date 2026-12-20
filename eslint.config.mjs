@@ -40,10 +40,7 @@ export default defineConfig([
       'eqeqeq': 'error',
       'no-var': 'error',
       'prefer-const': 'error',
-      'eol-last': 'error',
       'prefer-arrow-callback': 'error',
-      'no-trailing-spaces': 'error',
-      'quotes': ['warn', 'single', { avoidEscape: true }],
       'no-restricted-properties': [
         'error',
         { object: 'describe', property: 'only' },
@@ -80,7 +77,7 @@ export default defineConfig([
   },
 
   {
-    files: ['test/**/*.ts', 'vitest.config.ts'],
+    files: ['test/**/*.ts', 'vitest.config.mts'],
     rules: {
       // テストコード・テスト設定は npm パッケージとして配布されないため devDependencies の import を許可する
       'n/no-unpublished-import': 'off',

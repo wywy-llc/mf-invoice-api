@@ -17,7 +17,7 @@
 
 - `UrlFetchApp` は `helpers/gas-mock.ts` の helper(`stubUrlFetchJson`・`stubUrlFetch`・`stubUrlFetchEmpty`・`stubUrlFetchError`・`makeHttpResponse`)でモックする。足りない形は同じファイルに helper を足す
 - helper の無い GAS グローバル(`PropertiesService` など)は `vi.stubGlobal()` で直接モックする
-- モックの呼出し履歴と `vi.stubGlobal()` は、`vitest.config.ts` の `clearMocks`・`unstubGlobals` により各テストの前に戻る。テストファイルで `vi.clearAllMocks()`・`vi.unstubAllGlobals()` を呼ばない
+- モックの呼出し履歴と `vi.stubGlobal()` は、Vitest 5 の既定の `clearMocks` と `vitest.config.mts` の `unstubGlobals` により各テストの前に戻る。テストファイルで `vi.clearAllMocks()`・`vi.unstubAllGlobals()` を呼ばない
 - `vi.stubGlobal()` は `it` の中か `beforeEach` で呼ぶ。`beforeAll` や describe の直下で張った stub は、最初のテストの前に外れるため
 - 実 MF API は叩かない
 

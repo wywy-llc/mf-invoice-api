@@ -128,6 +128,15 @@ function extractMembers(source: TypeSource): Member[] {
     }
     const namespace = stmt.name.getText(sf);
     for (const member of stmt.body.statements) {
+      // 1 文で複数の変数を宣言すると、除外と節の振り分けを名前ごとに決められないため止める
+      if (
+        ts.isVariableStatement(member) &&
+        member.declarationList.declarations.length !== 1
+      ) {
+        throw new Error(
+          `${source.name}: 1 文で複数の変数を宣言している。1 文 1 宣言に分ける: ${member.getText(sf).slice(0, 40)}`
+        );
+      }
       const name = declarationName(member);
       if (!name) {
         throw new Error(

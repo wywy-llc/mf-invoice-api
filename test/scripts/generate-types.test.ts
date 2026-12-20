@@ -140,6 +140,17 @@ describe('generateDistTypes', () => {
       );
     });
 
+    it('1 文で複数の変数を宣言すると、除外を名前ごとに決められないため例外を投げる', () => {
+      const sources = makeSources({
+        'service-base.d.ts':
+          'declare namespace MfInvoiceApi {\n  export const Foo: {}, ReqMethod: {};\n}\n',
+      });
+
+      expect(() => generateDistTypes(sources)).toThrow(
+        'service-base.d.ts: 1 文で複数の変数を宣言している。1 文 1 宣言に分ける: export const Foo: {}, ReqMethod: {};'
+      );
+    });
+
     it('namespace 以外の top-level 宣言があると例外を投げる', () => {
       const sources = makeSources({
         'index.d.ts': 'declare function stray(): void;\n',

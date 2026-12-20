@@ -60,7 +60,7 @@
 - 上記はライブラリ側リポジトリの `appsscript.json` ではなく、**利用者側プロジェクトの** `appsscript.json`。`OAuth2` の依存はライブラリ内部で解決されるため利用者側に書く必要はない
 
 2. `clasp push` で反映 → 名前空間 `MfInvoiceApi` が使えるようになる
-3. `mf-invoice-api.d.ts` を取得する(`npm i -D @wywy-llc/mf-invoice-api-types` で入れて tsconfig の `compilerOptions.types` に足すか、Release の https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts をリポジトリにコピーする。版の選び方は README のバージョン対応表)。エディタの型補完・型チェック専用でGAS実行時には不要。clasp の push 対象は既定で `.js` / `.gs` / `.html` + `appsscript.json` のため `.d.ts` は送られないが、確実にするなら `srcDir` の外(例: `types/`)に置く
+3. `mf-invoice-api.d.ts` を取得する(`npm i -D @wywyjp/mf-invoice-api-types` で入れて tsconfig の `compilerOptions.types` に足すか、Release の https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts をリポジトリにコピーする。版の選び方は README のバージョン対応表)。エディタの型補完・型チェック専用でGAS実行時には不要。clasp の push 対象は既定で `.js` / `.gs` / `.html` + `appsscript.json` のため `.d.ts` は送られないが、確実にするなら `srcDir` の外(例: `types/`)に置く
 
 #### 最新バージョン番号の調べ方
 

@@ -1,5 +1,5 @@
 {
-  "name": "@wywy-llc/mf-invoice-api-types",
+  "name": "@wywyjp/mf-invoice-api-types",
   "version": "1.2.0",
   "description": "マネーフォワード クラウド請求書API v3 GASライブラリ (MfInvoiceApi) の型宣言",
   "types": "index.d.ts",
@@ -26,7 +26,6 @@
     "@types/google-apps-script": "^2.0.19"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }

@@ -58,14 +58,14 @@ export const HEADER = `/**
  *
  * このファイルは \`src/@types/*.d.ts\` から \`npm run types:generate\` で生成した配布物です。
  * 手で編集せず、\`src/@types/\` を直してから再生成してください。
- * 同じ内容を npm パッケージ @wywy-llc/mf-invoice-api-types と GitHub Release の asset で配布します。
+ * 同じ内容を npm パッケージ @wywyjp/mf-invoice-api-types と GitHub Release の asset で配布します。
  *
  * 想定利用者: clasp でローカル開発する利用者(AGENTS.md のケースB)。
  * 型補完・型チェックに使います。ブラウザのGASエディタ(ケースA)はこのファイルを読み込みません。
  *
  * 取得方法(どちらも同じ内容):
- * - npm i -D @wywy-llc/mf-invoice-api-types し、tsconfig.json の compilerOptions.types に
- *   "@wywy-llc/mf-invoice-api-types" を足す
+ * - npm i -D @wywyjp/mf-invoice-api-types し、tsconfig.json の compilerOptions.types に
+ *   "@wywyjp/mf-invoice-api-types" を足す
  * - https://github.com/wywy-llc/mf-invoice-api/releases の各版から mf-invoice-api.d.ts を取得し、
  *   srcDir の外(例: types/)に置く
  *

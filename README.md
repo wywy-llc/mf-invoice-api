@@ -106,13 +106,13 @@ GASエディタでは型宣言は読み込まれません。
 npm から入れる場合は、パッケージを追加して `tsconfig.json` の `compilerOptions.types` に足します。
 
 ```bash
-npm i -D @wywy-llc/mf-invoice-api-types
+npm i -D @wywyjp/mf-invoice-api-types
 ```
 
 ```json
 {
   "compilerOptions": {
-    "types": ["google-apps-script", "@wywy-llc/mf-invoice-api-types"]
+    "types": ["google-apps-script", "@wywyjp/mf-invoice-api-types"]
   }
 }
 ```
@@ -347,7 +347,7 @@ function fetchOfficeInfo() {
 
 GASライブラリの版番号と semver(リリースタグ)、型宣言の npm パッケージの対応です。
 `appsscript.json` に書く番号は左列の値です。
-npm 列は [`@wywy-llc/mf-invoice-api-types`](https://www.npmjs.com/package/@wywy-llc/mf-invoice-api-types) の版です。
+npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyjp/mf-invoice-api-types) の版です。
 
 | GAS版番号 | semver | npm | 備考 |
 | --- | --- | --- | --- |
@@ -373,7 +373,7 @@ Claude Code / Codex 等のエージェントに、このライブラリを使っ
 
 - [`examples/agent-context/AGENTS.md`](examples/agent-context/AGENTS.md) — 名前空間・認証の定型コード・6サービスの早見表・動作サンプルをまとめた配布用ファイル。利用者(ライブラリを追加する側)の GAS プロジェクトのリポジトリにコピーして使う(Claude Code なら `CLAUDE.md` から `@AGENTS.md` で import、Codex 等はファイル名のまま自動読込)
 - [`examples/agent-context/mf-invoice-api.d.ts`](examples/agent-context/mf-invoice-api.d.ts) — 公開関数・型の統合 TypeScript 宣言。型補完・型チェックを使いたい場合に `AGENTS.md` と一緒に使う(方法B専用。GASエディタでは読み込まれません)。取得方法は 2 つあります。
-  - npm: `npm i -D @wywy-llc/mf-invoice-api-types` で入れ、`tsconfig.json` の `compilerOptions.types` に足す
+  - npm: `npm i -D @wywyjp/mf-invoice-api-types` で入れ、`tsconfig.json` の `compilerOptions.types` に足す
   - Release: https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts (版の指定は `releases/download/v<semver>/mf-invoice-api.d.ts`)
   - 使うGAS版に対応する版は[バージョン対応表](#バージョン対応表)で選ぶ
 - [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) — URLで渡して読み込ませる場合の索引・全文ドキュメント

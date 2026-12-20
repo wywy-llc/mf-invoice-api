@@ -1,4 +1,4 @@
-# @wywy-llc/mf-invoice-api-types
+# @wywyjp/mf-invoice-api-types
 
 マネーフォワード クラウド請求書API v3 の GAS ライブラリ [mf-invoice-api](https://github.com/wywy-llc/mf-invoice-api) の型宣言です。
 clasp と TypeScript で書く利用者が、名前空間 `MfInvoiceApi` の型補完と型チェックに使います。
@@ -7,7 +7,7 @@ clasp と TypeScript で書く利用者が、名前空間 `MfInvoiceApi` の型�
 ## 使い方
 
 ```bash
-npm i -D @wywy-llc/mf-invoice-api-types
+npm i -D @wywyjp/mf-invoice-api-types
 ```
 
 `tsconfig.json` の `compilerOptions.types` に足します。
@@ -15,7 +15,7 @@ npm i -D @wywy-llc/mf-invoice-api-types
 ```json
 {
   "compilerOptions": {
-    "types": ["google-apps-script", "@wywy-llc/mf-invoice-api-types"]
+    "types": ["google-apps-script", "@wywyjp/mf-invoice-api-types"]
   }
 }
 ```

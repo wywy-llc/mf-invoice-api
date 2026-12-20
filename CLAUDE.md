@@ -30,7 +30,7 @@
 - deploy 系には gitignore 済みの `.clasp-dev.json` / `.clasp-prod.json` とローカルの `clasp login` が要る
 - pre-commit(`.husky/pre-commit`): `lint-staged`(eslint --fix・prettier、`src/**/*.ts` は `vitest related --run`)→ `tsc --noEmit`
 - CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test` → `types:check` → `types:check-pack`
-- release(`.github/workflows/release.yml`): `v*` の tag の push で型宣言を生成し、`@wywy-llc/mf-invoice-api-types` を npm に公開して、同じ `.d.ts` を Release に添付する。型パッケージの版は root の `version` と同じにする
+- release(`.github/workflows/release.yml`): `v*` の tag の push で型宣言を生成し、`@wywyjp/mf-invoice-api-types` を npm に公開して、同じ `.d.ts` を Release に添付する。型パッケージの版は root の `version` と同じにする
 
 ## 構成
 
@@ -40,7 +40,7 @@
 - `src/@types/` — `lib/`・`service/` の各モジュールと 1:1 に対応する `.d.ts`
 - 外部 GAS ライブラリ `OAuth2`(apps-script-oauth2)に依存する。`appsscript.json` で宣言し、npm の依存には現れない
 - `scripts/` — 配布用の型宣言の生成と検査(Node で直接実行する TypeScript)
-- `packages/mf-invoice-api-types/` — 型だけの npm パッケージ `@wywy-llc/mf-invoice-api-types`。`index.d.ts` は生成物
+- `packages/mf-invoice-api-types/` — 型だけの npm パッケージ `@wywyjp/mf-invoice-api-types`。`index.d.ts` は生成物
 - `test/` — `src/` と同じ並びの単体テスト(`lib/`・`service/`・`scripts/`)、GAS モックの helper(`helpers/`)、ファクトリー(`factories/`)
 
 ## 開発規約

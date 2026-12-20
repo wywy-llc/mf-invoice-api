@@ -32,6 +32,27 @@ declare namespace MfInvoiceApi {
       rangeKey?: BillingRangeKey
     ): MfInvoiceApi.BillingsResponse;
     /**
+     * 請求書一覧の全ページ取得
+     * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
+     * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
+     * @param {string} from 検索範囲_開始日
+     * @param {string} to 検索範囲_終了日
+     * @param {string} query 検索文字列(getBillingsと同じ扱い)
+     * @param {number} perPage 1ページあたりの件数
+     * @param {BillingRangeKey} rangeKey 検索範囲キー
+     * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
+     * @returns {MfInvoiceApi.Billing[]} 全ページの請求書をページ順に連結した配列
+     * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形。BillingsResponse.dataの宣言型BillingItemではない)
+     */
+    getAllBillings(
+      from: string,
+      to: string,
+      query?: string,
+      perPage?: number,
+      rangeKey?: BillingRangeKey,
+      options?: MfInvoiceApi.FetchAllPagesOptions
+    ): MfInvoiceApi.Billing[];
+    /**
      * インボイス制度に対応した形式の請求書の作成
      * @param {MfInvoiceApi.BillingReqBody} billingReqBody 請求書リクエストボディ
      * @returns {MfInvoiceApi.Billing} 請求書

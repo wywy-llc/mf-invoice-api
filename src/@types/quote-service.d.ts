@@ -30,6 +30,28 @@ declare namespace MfInvoiceApi {
       filters?: MfInvoiceApi.QuoteListFilters
     ): MfInvoiceApi.QuotesResponse;
     /**
+     * 見積書一覧の全ページ取得
+     * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
+     * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
+     * @param {string} from 検索範囲_開始日
+     * @param {string} to 検索範囲_終了日
+     * @param {string} query 検索文字列(getQuotesと同じ扱い)
+     * @param {number} perPage 1ページあたりのデータ数
+     * @param {QuoteRangeKey} rangeKey 検索範囲_キー
+     * @param {MfInvoiceApi.QuoteListFilters} filters 取引先ID等での絞込(getQuotesと同じ扱い)
+     * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
+     * @returns {MfInvoiceApi.Quote[]} 全ページの見積書をページ順に連結した配列
+     */
+    getAllQuotes(
+      from: string,
+      to: string,
+      query?: string,
+      perPage?: number,
+      rangeKey?: QuoteRangeKey,
+      filters?: MfInvoiceApi.QuoteListFilters,
+      options?: MfInvoiceApi.FetchAllPagesOptions
+    ): MfInvoiceApi.Quote[];
+    /**
      * 見積書の作成
      * @param {MfInvoiceApi.QuoteReqBody} quoteReqBody 見積書リクエストボディ
      * @returns {MfInvoiceApi.Quote} 見積書

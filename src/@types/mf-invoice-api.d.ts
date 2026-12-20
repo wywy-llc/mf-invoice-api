@@ -269,6 +269,20 @@ declare namespace MfInvoiceApi {
   }
 
   /**
+   * 一覧の全ページ取得(getAllBillings・getAllQuotes)のオプション
+   */
+  interface FetchAllPagesOptions {
+    /**
+     * 1回のUrlFetchApp.fetchAllで並列に送るリクエスト数(既定は3。1以上の整数)
+     */
+    concurrency?: number;
+    /**
+     * 429・5xxになったページを逐次に取り直す上限回数(既定は3。0以上の整数)
+     */
+    maxRetries?: number;
+  }
+
+  /**
    * 見積書一覧取得の絞込パラメータ(qを指定した場合はこれらは検索に使用されない)
    */
   interface QuoteListFilters {

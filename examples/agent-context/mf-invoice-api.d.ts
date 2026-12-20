@@ -31,7 +31,7 @@ declare namespace MfInvoiceApi {
    * @param {string} clientSecret クライアントシークレット
    * @returns {MfInvoiceApi.MfClient} MF請求書APIクライアント
    */
-  declare function createClient(
+  function createClient(
     clientId: string,
     clientSecret: string
   ): MfInvoiceApi.MfClient;
@@ -45,7 +45,7 @@ declare namespace MfInvoiceApi {
    * @param {string} status 入金ステータス
    * @returns {string} 入金ステータス(数値)
    */
-  declare function getPaymentStatus(status: string): string;
+  function getPaymentStatus(status: string): string;
   /**
    * 受注ステータスを取得します。
    * - failure: '-1', // 失注
@@ -55,26 +55,26 @@ declare namespace MfInvoiceApi {
    * @param {string} status 受注ステータス
    * @returns {string} 受注ステータス(数値)
    */
-  declare function getOrderStatus(status: string): string;
+  function getOrderStatus(status: string): string;
   /**
    * 日付操作用のユーティリティクラスを生成します。
    * @param {Date} baseDate
    * @returns {DateUtil} 日付操作用のユーティリティクラス
    */
-  declare function getDateUtil(baseDate: Date): DateUtil;
+  function getDateUtil(baseDate: Date): DateUtil;
   /**
    * mfからログアウトします。
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  declare function logout(clientId: string, clientSecret: string): void;
+  function logout(clientId: string, clientSecret: string): void;
   /**
    * MF認証のコールバック関数です。
    * @param {any} request リクエスト
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  declare function mfCallback(
+  function mfCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     request: any,
     clientId: string,
@@ -85,7 +85,7 @@ declare namespace MfInvoiceApi {
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  declare function showMfApiAuthDialog(
+  function showMfApiAuthDialog(
     clientId: string,
     clientSecret: string
   ): void;
@@ -94,7 +94,7 @@ declare namespace MfInvoiceApi {
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  declare function createMfAuthUrl(
+  function createMfAuthUrl(
     clientId: string,
     clientSecret: string
   ): string;
@@ -102,7 +102,14 @@ declare namespace MfInvoiceApi {
    * リダイレクトURIを取得します。
    * @returns {string} リダイレクトURI
    */
-  declare function getRedirectUri(): string;
+  function getRedirectUri(): string;
+  /**
+   * リクエストURLの実行ログ出力を切り替えます(既定は出力あり)。
+   * getAll()のようなページング処理ではリクエスト数だけログが増えるため、
+   * ログを抑えたい場合に false を指定します。
+   * @param {boolean} enabled 出力する場合はtrue
+   */
+  function setRequestLogEnabled(enabled: boolean): void;
 
   //== クライアント(createClient の戻り値。6サービスを束ねる) ==//
 
@@ -186,7 +193,7 @@ declare namespace MfInvoiceApi {
   /**
    * 入金ステータス
    */
-  export declare const PaymentStatus: {
+  export const PaymentStatus: {
     readonly default: '0'; // 未設定
     readonly not_payment: '1'; // 未入金
     readonly completed: '2'; // 入金済
@@ -199,7 +206,7 @@ declare namespace MfInvoiceApi {
   /**
    * 受注ステータス
    */
-  export declare const OrderStatus: {
+  export const OrderStatus: {
     readonly failure: '-1'; // 失注
     readonly default: '0'; // 未設定
     readonly not_received: '1'; // 未受注
@@ -210,7 +217,7 @@ declare namespace MfInvoiceApi {
   /**
    * 請求の期間絞込対象
    */
-  export declare const BillingRangeKey: {
+  export const BillingRangeKey: {
     readonly billing_date: 'billing_date'; // 請求日
     readonly due_date: 'due_date'; // 支払期日
     readonly sales_date: 'sales_date'; // 売上計上日
@@ -223,7 +230,7 @@ declare namespace MfInvoiceApi {
   /**
    * 見積の期間絞込対象
    */
-  export declare const QuoteRangeKey: {
+  export const QuoteRangeKey: {
     readonly quote_date: 'quote_date';
     readonly expired_date: 'expired_date';
     readonly created_at: 'created_at';
@@ -235,7 +242,7 @@ declare namespace MfInvoiceApi {
   /**
    * 税率
    */
-  export declare const Excise: {
+  export const Excise: {
     readonly untaxable: 'untaxable';
     readonly non_taxable: 'non_taxable';
     readonly tax_exemption: 'tax_exemption';

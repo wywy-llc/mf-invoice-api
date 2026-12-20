@@ -27,7 +27,7 @@
     "types:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-types.ts --check",
     "types:check-pack": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-types-pack.ts",
     "deploy": "npm run lint && npm run test && npm run build && ncp .clasp-dev.json .clasp.json && clasp push -f",
-    "deploy:prod": "npm run lint && npm run test && npm run build && ncp .clasp-prod.json .clasp.json && clasp push",
+    "deploy:prod": "npm run lint && npm run test && npm run build && ncp .clasp-prod.json .clasp.json && clasp push -f",
     "prepare": "husky"
   },
   "engines": {

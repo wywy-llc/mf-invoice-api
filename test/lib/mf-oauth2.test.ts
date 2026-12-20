@@ -6,8 +6,6 @@ describe('MfOAuth2', () => {
   let createHtmlOutputMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-
     // モック: OAuth2Serviceのビルダーチェーン(各setterが自身を返す自己参照スタブ)
     mfServiceMock = {};
     [

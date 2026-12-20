@@ -21,7 +21,6 @@ describe('PartnerService', () => {
   let partnerService: PartnerService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     partnerService = new PartnerService(() => ACCESS_TOKEN);
   });
 

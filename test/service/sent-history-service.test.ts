@@ -9,7 +9,6 @@ describe('SentHistoryService', () => {
   let sentHistoryService: SentHistoryService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     sentHistoryService = new SentHistoryService(() => ACCESS_TOKEN);
   });
 

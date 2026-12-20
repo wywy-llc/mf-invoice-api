@@ -44,7 +44,7 @@
       {
         "userSymbol": "MfInvoiceApi",
         "libraryId": "1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4",
-        "version": "19",
+        "version": "20",
         "developmentMode": false
       }
     ]
@@ -55,7 +55,7 @@
 ```
 
 - `userSymbol` がコード上の名前空間(`MfInvoiceApi.xxx` の部分)。変更すると本AGENTS.mdのサンプルがそのまま動かない
-- `version` はGASライブラリのバージョン番号(整数の文字列)で、上記 `19` は 2026-08-01 時点の最新。GitHub の release タグ(`v1.2.0` 等の semver)とは別系統の番号なので、そちらを書いてはいけない。両者の対応は [README のバージョン対応表](https://github.com/wywy-llc/mf-invoice-api#バージョン対応表) にある(ドキュメントのみの更新ではGAS版番号は変わらない)
+- `version` はGASライブラリのバージョン番号(整数の文字列)で、上記 `20` は 2026-12-20 時点の最新。GitHub の release タグ(`v1.2.0` 等の semver)とは別系統の番号なので、そちらを書いてはいけない。両者の対応は [README のバージョン対応表](https://github.com/wywy-llc/mf-invoice-api#バージョン対応表) にある(ドキュメントのみの更新ではGAS版番号は変わらない)
 - `developmentMode: true`(HEAD参照)は対象スクリプトの編集権限が前提のため、利用者側では `false` 固定
 - 上記はライブラリ側リポジトリの `appsscript.json` ではなく、**利用者側プロジェクトの** `appsscript.json`。`OAuth2` の依存はライブラリ内部で解決されるため利用者側に書く必要はない
 
@@ -69,7 +69,7 @@
 ```bash
 mkdir -p /tmp/mf-lib && cd /tmp/mf-lib
 echo '{"scriptId":"1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4","srcDir":"."}' > .clasp.json
-clasp list-versions   # → Found 19 versions. / 1 - 初回リリース ... 19
+clasp list-versions   # → Found 20 versions. / 1 - 初回リリース ... 20 - 20261220
 ```
 
 - ライブラリのスクリプトへの閲覧権限がないアカウントでは失敗しうる。その場合はGASエディタのライブラリ追加ダイアログ(スクリプトID検索 → バージョン選択欄)で確認する

@@ -151,6 +151,7 @@ function logout() {
 | `getPaymentStatus` | `(status: string): string` | 入金ステータス名(`default`/`not_payment`/`completed`/`unpaid`/`transferred`) → 数値文字列 |
 | `getOrderStatus` | `(status: string): string` | 受注ステータス名(`failure`/`default`/`not_received`/`received`) → 数値文字列 |
 | `getRedirectUri` | `(): string` | このGASのリダイレクトURIを取得(`https://script.google.com/macros/d/{scriptId}/usercallback`) |
+| `setRequestLogEnabled` | `(enabled: boolean): void` | リクエストURLの実行ログ出力を切り替える(既定は出力あり)。getAll 系のページング処理ではリクエスト数だけログが増えるので、抑えたい時に `false` を渡す |
 
 ## `DateUtil`(`getDateUtil` の戻り値)
 

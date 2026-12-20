@@ -1,11 +1,11 @@
 ---
 name: add-mf-service
-description: MoneyForward Cloud Invoice API v3 の新しいリソース(例: 新エンドポイント)をこのライブラリに追加する定型手順。既存の service 群(billing/quote/partner/item/office)と同じパターンで実装・型定義・公開APIへの配線を一括で行う。Triggers: 新しいAPIリソース追加, 新エンドポイント対応, service追加, MF API 新機能対応.
+description: MoneyForward Cloud Invoice API v3 の新しいリソース(例: 新エンドポイント)をこのライブラリに追加する定型手順。既存の service 群(billing/quote/partner/item/office/sent-history)と同じパターンで実装・型定義・公開APIへの配線を一括で行う。Triggers: 新しいAPIリソース追加, 新エンドポイント対応, service追加, MF API 新機能対応.
 ---
 
 # MF API リソースの追加
 
-`src/service/` 配下の既存 5 ファイル(`billing-service.ts` / `quote-service.ts` / `partner-service.ts` / `item-service.ts` / `office-service.ts`)は全て同一パターンで実装されている。新しい MF Invoice API リソースを追加する際は、以下 5 箇所を一貫して更新すること。`office-service.ts` が最小構成の参考実装。
+`src/service/` 配下の既存 6 ファイル(`billing-service.ts` / `quote-service.ts` / `partner-service.ts` / `item-service.ts` / `office-service.ts` / `sent-history-service.ts`)は全て同一パターンで実装されている。新しい MF Invoice API リソースを追加する際は、以下 5 箇所を一貫して更新すること。`office-service.ts` が最小構成の参考実装。
 
 ## 手順
 

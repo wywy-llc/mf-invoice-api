@@ -1,0 +1,8 @@
+{
+  // build (rollup) 用。テストの型 (vitest/globals) を src から見えなくする
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["google-apps-script"]
+  },
+  "include": ["src/**/*"]
+}

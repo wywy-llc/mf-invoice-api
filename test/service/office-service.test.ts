@@ -13,7 +13,6 @@ describe('OfficeService', () => {
   let officeService: OfficeService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     officeService = new OfficeService(() => ACCESS_TOKEN);
   });
 

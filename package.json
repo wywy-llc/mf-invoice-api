@@ -16,7 +16,7 @@
     "lint:fix": "eslint --fix --no-error-on-unmatched-pattern src/ test/",
     "lint:ci": "eslint --no-error-on-unmatched-pattern src/ test/",
     "format": "prettier --write src/ test/",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.build.json",
     "bundle": "rollup --no-treeshake -c rollup.config.mjs",
     "build": "npm run clean && npm run bundle && ncp appsscript.json dist/appsscript.json",
     "license": "license-check-and-add add -f license-config.json",

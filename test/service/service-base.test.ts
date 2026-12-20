@@ -6,10 +6,6 @@ import {
 } from '../helpers/gas-mock';
 
 describe('ServiceBase', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe('constructor', () => {
     it('getAccessToken関数を指定すると、インスタンスが生成される', () => {
       expect(() => new ServiceBase(() => 'token_1')).not.toThrow();

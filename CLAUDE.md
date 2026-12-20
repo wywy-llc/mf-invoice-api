@@ -1,47 +1,45 @@
 # CLAUDE.md
 
-このファイルは、本リポジトリで作業する Claude Code (claude.ai/code) 向けのガイダンス。
+マネーフォワード クラウド請求書API v3 の TypeScript クライアント。**Google Apps Script (GAS) ライブラリ**として配布し、利用者は自分の GAS プロジェクト(スプレッドシート紐付け)にスクリプト ID で追加する。スタンドアロンアプリ・サーバーではない。利用者向けドキュメントは `docs/reference.md`。
 
-## プロジェクト概要
+## 文書の分担
 
-- マネーフォワード クラウド請求書API v3 用の TypeScript クライアントライブラリ
-- **Google Apps Script (GAS) ライブラリ**として配布(スタンドアロンアプリ・サーバーではない)
-- 利用者は自分の GAS プロジェクト(スプレッドシート紐付け)にスクリプトIDで追加する
-- 利用ドキュメント: `docs/reference.md`
+|file|SoT の範囲|
+|-|-|
+|`CLAUDE.md`(本書)|repo 全体: コマンド・構成・開発規約|
+|`test/CLAUDE.md`|テストの書き方: 構造・データ・モック・検証|
+|`test/factories/CLAUDE.md`|ファクトリーの作り方: 命名・パターン・登録|
+
+同じ規則は 1 か所にだけ書き、他の文書からは参照する。食い違えば範囲の狭い文書を優先する。
 
 ## コマンド
 
-- `npm run lint` — ライセンスヘッダー付与(`license-check-and-add`)→ `eslint --fix`。ファイルを書き換える(read-onlyではない)
-- `npm run lint:fix` — `eslint --fix` のみ(ライセンスヘッダー付与なし)
-- `npm run lint:ci` — `eslint`(`--fix` なし)。CI が使用する
+- `npm run lint` — ライセンスヘッダー付与 → `eslint --fix`。ファイルを書き換える
+- `npm run lint:fix` — `eslint --fix` のみ
+- `npm run lint:ci` — `eslint` のみで書き換えない。CI が使う
 - `npm run format` — `prettier --write src/ test/`
-- `npm run typecheck` — `tsc --noEmit`
-- `npm test` — `vitest run`。coverage 常時有効(v8 provider、text + html レポート)。単一ファイル実行: `npx vitest run test/lib/date-util.test.ts`
-- `npm run build` — clean → Rollup バンドル → `dist/` に出力。`package.json` の `main` は `build/index.js` を指しているが実際の出力先は `dist/`(既知の不整合、黙って直さない)
-- `npm run deploy` — lint + test + build 後、`.clasp-dev.json` を使い **dev** GAS プロジェクトへ `clasp push -f`。Claude が自律実行してよい
-- `npm run deploy:prod` — 同様に `.clasp-prod.json` を使い **本番** GAS プロジェクトへ `clasp push`(`-f` なし)。**実行前に必ずユーザーに確認する**(不可逆な本番デプロイ)
-- deploy 系コマンドは `.clasp-dev.json` / `.clasp-prod.json`(gitignore対象、リポジトリ外)とローカルの `clasp login` セッションが必要
-- pre-commit hook(`.husky/pre-commit`): `lint-staged`(eslint --fix + prettier --write + `src/**/*.ts` は `vitest related --run`)→ `tsc --noEmit`
-- CI(`.github/workflows/ci.yml`): push・PR で `npm ci` → `typecheck` → `lint:ci` → `test` を実行(Node.js 24)
+- `npm run typecheck` — `tsc --noEmit` に加え、build 用の `tsconfig.build.json` (src だけ、テストの型なし) でも検査する
+- `npm test` — `vitest run`(coverage 常時有効)。1 ファイルだけ: `npx vitest run test/lib/date-util.test.ts`
+- `npm run build` — Rollup で `dist/` に出力する。target は es2020 に留める (理由は `tsconfig.json` のコメント)。`package.json` の `main` は `build/index.js` を指すが、実際の出力先は `dist/` である(既知の不整合。黙って直さない)
+- `npm run deploy` — lint・test・build の後、**dev** の GAS プロジェクトへ `clasp push -f`。確認なしで実行してよい
+- `npm run deploy:prod` — 同じ手順で**本番**の GAS プロジェクトへ `clasp push`。本番への反映は戻せないため、実行前にユーザーに確認する
+- deploy 系には gitignore 済みの `.clasp-dev.json` / `.clasp-prod.json` とローカルの `clasp login` が要る
+- pre-commit(`.husky/pre-commit`): `lint-staged`(eslint --fix・prettier、`src/**/*.ts` は `vitest related --run`)→ `tsc --noEmit`
+- CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test`
 
-## ディレクトリ構成
+## 構成
 
-- `src/index.ts` — GAS から直接呼ばれる公開API(`createClient`, `getPaymentStatus`, `getOrderStatus`, `mfCallback` など)
-- `src/lib/` — 基盤処理: `mf-client.ts`(APIクライアント)/ `mf-oauth2.ts`(OAuth2フロー)/ `date-util.ts` / `text-link-util.ts`
-- `src/service/` — MF請求書APIリソース単位のサービス(`billing-service.ts` / `quote-service.ts` / `partner-service.ts` / `item-service.ts` / `office-service.ts`)、いずれも `service-base.ts` を継承
-- `src/@types/` — `lib/` / `service/` 各モジュールに1:1対応する `.d.ts` 宣言
-- 外部GASライブラリ(`OAuth2` / apps-script-oauth2、`appsscript.json` で宣言)に依存するが npm 依存には現れない
-
-## テスト
-
-- `test/lib/date-util.test.ts` — `DateUtil` の単体テスト
-- `test/factories/` — factory.ts ベースのテストデータ生成基盤(7ドメイン型・13ファクトリー)。規約詳細は `test/CLAUDE.md` / `test/factories/CLAUDE.md` 参照
-- `src/service/*`・OAuthフロー・HTTPクライアントは未テスト。現状はスプレッドシート経由で実際のMF APIに対し手動検証している
-- `src/service/*.ts` / `src/lib/*.ts` を変更する際は、可能な範囲で単体テストを追加する(`UrlFetchApp` / `PropertiesService` 等のGASグローバルはモックし、実APIは叩かない)。テストデータは `test/factories/` のファクトリー経由で生成する
+- `src/index.ts` — GAS から呼ばれる公開 API(`createClient`・`mfCallback` など)
+- `src/lib/` — API クライアント(`mf-client.ts`)・OAuth2 フロー(`mf-oauth2.ts`)・ユーティリティ
+- `src/service/` — MF API のリソースごとのサービス。すべて `service-base.ts` を継承する。リソースの追加は skill `add-mf-service` に従う
+- `src/@types/` — `lib/`・`service/` の各モジュールと 1:1 に対応する `.d.ts`
+- 外部 GAS ライブラリ `OAuth2`(apps-script-oauth2)に依存する。`appsscript.json` で宣言し、npm の依存には現れない
+- `test/` — `src/` と同じ並びの単体テスト(`lib/`・`service/`)、GAS モックの helper(`helpers/`)、ファクトリー(`factories/`)
 
 ## 開発規約
 
-- コミットメッセージ: `{Prefix}: [{scope}] 日本語の説明`(例: `Add: [factories] テストファクトリー基盤を追加`, `Mod: [test] 既存テストの規約違反を修正`)。Conventional Commits(`feat:`/`fix:`)ではない。Prefix は `Add`/`Fix`/`Mod`/`Refactor`/`Del`/`Verup`/`Doc` のいずれか
-- フォーマット: 2-space indent、シングルクォート、trailing comma(`es5`)、arrow関数の引数括弧は単一引数時省略(`arrowParens: avoid`)。ESLint flat config(`eslint.config.mjs`、ESLint v9 + typescript-eslint + eslint-plugin-n + prettier)と `.prettierrc.json` で強制
-- Node.js バージョン: `>=24`(`.nvmrc` も `24`)
-- ライセンスヘッダー: `src/**/*.ts`(および `.js`/`.mjs`)にのみ単一行の Copyright 表記を付与。`test/`・`CLAUDE.md`・ルート設定ファイル類は対象外(`license-config.json` 参照)
+- `src/` を変えたら対応する単体テストを足すか直す。書き方は `test/CLAUDE.md` に従う。実 MF API との結合はスプレッドシート経由で手動確認する
+- コミットメッセージは `{Prefix}: [{scope}] 日本語の説明`(例: `Add: [factories] テストファクトリー基盤を追加`)。Prefix は `Add`/`Fix`/`Mod`/`Refactor`/`Del`/`Verup`/`Doc` で、Conventional Commits ではない
+- フォーマットは `.prettierrc.json` と `eslint.config.mjs` が定め、pre-commit が自動で直す
+- Node.js は `>=24`(`.nvmrc`)
+- ライセンスヘッダーは `npm run lint` が `src/` に付ける。対象は `license-config.json` が決める

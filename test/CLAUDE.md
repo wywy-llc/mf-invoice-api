@@ -1,143 +1,37 @@
-# テストコード品質規約
+# テストの書き方
 
-<metadata>
-  <scope>test/ 配下全テストファイル</scope>
-  <purpose>テストの一貫性・可読性・保守性を担保</purpose>
-  <parent>プロジェクトルート CLAUDE.md（競合時はより具体的なスコープの規約が優先。test/factories/CLAUDE.md は本ファイルより具体的）</parent>
-</metadata>
+`test/` 配下のテストに適用する。repo 全体の規約は `../CLAUDE.md`、ファクトリーの作り方は `factories/CLAUDE.md` が SoT である。書き方の見本は `service/office-service.test.ts`。
 
-## §1 構造
+## 構造
 
-<constraints scope="test-structure">
-  <always>
-    - describe でサービス/関数をグループ化
-    - it で個別ケースを記述
-    - 正常系と異常系を明確に分離
-    - エッジケースは明示指示時のみ生成
-  </always>
-  <rationale>過剰なケース生成によるテスト保守コスト増加を回避（必要性が明確な時のみ追加）</rationale>
-</constraints>
+- `describe` で対象のサービス・関数をまとめ、`it` に 1 ケースを書く。正常系と異常系は分けて書く
+- エッジケースは指示された時だけ足す。必要の明確でないケースは保守の手間だけを増やすため
 
-## §2 データ
+## データ
 
-<constraints scope="test-data">
-  <always>テストデータは ./factories 配下のファクトリーのみ使用（オブジェクトリテラルの手動作成はしない）</always>
-  <rationale>生成元一元管理 → 仕様変更耐性 + 再利用性</rationale>
-  <fallback>対象型のファクトリーが存在しない場合は test/factories/ に新規作成してから使用</fallback>
-  <reference>test/factories/CLAUDE.md</reference>
-</constraints>
+- テストデータは `factories/` のファクトリーで作り、オブジェクトリテラルで手書きしない。型の変更を 1 か所で吸収するため
+- 対象の型にファクトリーが無ければ、先に `factories/CLAUDE.md` に沿って足す
+- ファクトリーの連番は `setup.ts` が各テストの前にリセットするので、テストファイルでは呼ばない
 
-```typescript
-// ファクトリーを使用
-const billing = billingFactory.build({ title: '2024年6月分請求書' });
-```
+## モック
 
-## §3 実行
+- `UrlFetchApp` は `helpers/gas-mock.ts` の helper(`stubUrlFetchJson`・`stubUrlFetch`・`stubUrlFetchEmpty`・`stubUrlFetchError`・`makeHttpResponse`)でモックする。足りない形は同じファイルに helper を足す
+- helper の無い GAS グローバル(`PropertiesService` など)は `vi.stubGlobal()` で直接モックする
+- モックの呼出し履歴と `vi.stubGlobal()` は、`vitest.config.ts` の `clearMocks`・`unstubGlobals` により各テストの前に戻る。テストファイルで `vi.clearAllMocks()`・`vi.unstubAllGlobals()` を呼ばない
+- `vi.stubGlobal()` は `it` の中か `beforeEach` で呼ぶ。`beforeAll` や describe の直下で張った stub は、最初のテストの前に外れるため
+- 実 MF API は叩かない
 
-<constraints scope="test-execution">
-  <always>
-    - モックを使う describe には beforeEach を設置し vi.clearAllMocks() を実行
-    - ファクトリーのシーケンスリセットは test/setup.ts のグローバル beforeEach が自動実行するため、個別テストファイルで呼び出さない
-  </always>
-  <rationale>テスト間依存排除 → 実行順序非依存（ファクトリーリセットの詳細 → test/factories/CLAUDE.md §4）</rationale>
-</constraints>
+## 検証
 
-```typescript
-describe('BillingService', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-});
-```
+- `it` 名には「何を」「どうすると」「どうなる」を日本語で書く(例: `page/perPageを指定すると、クエリに反映したリクエストを送信する`)
+- `expect` は具体値で比べ、エラーはメッセージまで比べる(例: `toThrow('billingId is required.')`)
 
-## §4 検証
+## コメント
 
-<constraints scope="test-assertion">
-  <always>
-    - it 名は「何を」「どうすると」「どうなる」を日本語で明記
-    - expect は具体値で検証（エラー時はメッセージを含む）
-  </always>
-  <rationale>意図明確化 + 失敗時の即理解</rationale>
-</constraints>
+- データとモックの塊の冒頭に、役割と意図を書く。1 つの `it` で複数を検証する時は番号を付ける
+- コードから読める「何」ではなく「なぜ」を書く
 
-```typescript
-// 具体的なエラーメッセージで検証
-it('billingId未指定で"billingId is required."エラー', () => {
-  expect(() => billingService.getBilling('')).toThrow('billingId is required.');
-});
-```
+## 書かないテスト
 
-## §5 コメント
-
-<constraints scope="test-comments">
-  <always>
-    - データセクション冒頭: 役割 + 意図
-    - モックセクション冒頭: 目的 + 想定挙動
-    - 検証セクション: 各 expect の確認内容
-    - 複数検証は番号付きリスト
-    - コードから明らかな内容は説明不要（「何」より「なぜ」を優先）
-    - 全テストで統一スタイルを維持
-  </always>
-</constraints>
-
-```typescript
-it('請求書ID指定時、該当する請求書を返却', () => {
-  // テストデータ: ファクトリーで生成した請求書
-  const billing = billingFactory.build({ id: 'billing_1' });
-
-  // モック: UrlFetchAppが請求書レスポンスを返す
-  vi.stubGlobal('UrlFetchApp', {
-    fetch: vi.fn().mockReturnValue({
-      getResponseCode: () => 200,
-      getContentText: () => JSON.stringify(billing),
-    }),
-  });
-
-  // 実行+検証: レスポンスがそのまま返却される
-  expect(billingService.getBilling('billing_1')).toEqual(billing);
-});
-```
-
-## §6 モック
-
-<constraints scope="test-mocks">
-  <always>
-    - GASグローバルオブジェクト（UrlFetchApp, PropertiesService 等）はテストファイル内で `vi.fn()` / `vi.stubGlobal()` を使い直接モックする
-    - 実際の MF API を叩かない（service-base.ts の fetch/processResponse をモック経由で検証する）
-  </always>
-  <fallback>複数テストファイルで同じ GAS モック形状が繰り返し必要になった場合、test/setup.ts に共通ヘルパーとして切り出す</fallback>
-</constraints>
-
-```typescript
-// UrlFetchApp モック例（service-base.ts の fetch/processResponse が参照する形に合わせる）
-vi.stubGlobal('UrlFetchApp', {
-  fetch: vi.fn().mockReturnValue({
-    getResponseCode: () => 200,
-    getContentText: () => JSON.stringify({ id: 'billing_1' }),
-  }),
-});
-
-// PropertiesService モック例
-vi.stubGlobal('PropertiesService', {
-  getScriptProperties: vi.fn().mockReturnValue({
-    getProperty: vi.fn().mockReturnValue('dummy-value'),
-    setProperty: vi.fn(),
-  }),
-});
-```
-
-## §7 適用除外
-
-<constraints scope="test-exclusions">
-  <always>
-    - ログ出力テストは作成しない（console.log 等の有無検証は対象外。デバッグ利用は許可）
-    - 外部ライブラリのテストは作成しない（Vitest/GAS自体の挙動検証は対象外。自作ロジックのみ対象）
-  </always>
-</constraints>
-
-<reminders>
-  CRITICAL:
-  - テストデータは必ずファクトリーから生成（手動オブジェクトリテラル禁止）
-  - beforeEach で vi.clearAllMocks()（ファクトリーのシーケンスリセットは test/setup.ts が自動実行）
-  - it 名は「何を」「どうすると」「どうなる」を日本語で明記
-</reminders>
+- ログ出力(`console.log` など)の有無
+- Vitest・GAS など外部ライブラリ自体の挙動

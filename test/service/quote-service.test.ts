@@ -18,7 +18,6 @@ describe('QuoteService', () => {
   let quoteService: QuoteService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     quoteService = new QuoteService(() => ACCESS_TOKEN);
   });
 

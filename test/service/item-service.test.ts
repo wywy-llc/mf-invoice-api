@@ -13,7 +13,6 @@ describe('ItemService', () => {
   let itemService: ItemService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     itemService = new ItemService(() => ACCESS_TOKEN);
   });
 

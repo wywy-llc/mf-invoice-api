@@ -17,7 +17,6 @@ describe('BillingService', () => {
   let billingService: BillingService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     billingService = new BillingService(() => ACCESS_TOKEN);
   });
 

@@ -32,6 +32,20 @@
 - CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test` → `types:check` → `types:check-pack`
 - release(`.github/workflows/release.yml`): `v*` の tag の push で型宣言を生成し、`@wywyjp/mf-invoice-api-types` を npm に公開して、同じ `.d.ts` を Release に添付する。tag から `v` を外した値が root の `version` と違えば公開の前に止まる。型パッケージの版は手で書かない
 
+## リリース
+
+型パッケージの公開と GAS ライブラリの版は別の手順である。
+
+型パッケージ `@wywyjp/mf-invoice-api-types` の公開:
+
+1. root の `version` を上げる PR を作る。`npm version <版> --no-git-tag-version` → `npm run types:generate` → README の「バージョン対応表」に行を足す → `npm run types:check` の順に行う
+2. merge の後、`git tag -a v<版> -m v<版> origin/main && git push origin v<版>` を打つ。手元の git は `tag.gpgsign=true` なので、`-m` の無い `git tag` は `no tag message?` で止まる
+3. release.yml が trusted publishing (OIDC) で npm に公開し、provenance を付けて、Release に `.d.ts` を添付する。`npm view` への反映は数分遅れる
+
+npm 側の設定 (package の Settings): trusted publisher に `wywy-llc/mf-invoice-api` の `release.yml` を `npm publish` 許可で登録してある。Publishing access は 2FA 必須で、2FA を迂回する token を拒む。手で公開する時は、利用者が security key の 2FA で `npm publish` する。
+
+GAS ライブラリの版: `npm run deploy:prod` (実行前にユーザーに確認する) の後、利用者が GAS エディタでデプロイを作って版番号を得る。その後、README の対応表と、README・`llms-full.txt`・`examples/agent-context/AGENTS.md` の `"version"` を新しい版番号にして `npm run types:generate` を打つ。
+
 ## 構成
 
 - `src/index.ts` — GAS から呼ばれる公開 API(`createClient`・`mfCallback` など)

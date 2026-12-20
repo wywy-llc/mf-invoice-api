@@ -77,9 +77,9 @@ export default defineConfig([
   },
 
   {
-    files: ['test/**/*.ts', 'vitest.config.mts'],
+    files: ['test/**/*.ts', 'scripts/**/*.ts', 'vitest.config.mts'],
     rules: {
-      // テストコード・テスト設定は npm パッケージとして配布されないため devDependencies の import を許可する
+      // テストコード・テスト設定・開発用 script は npm パッケージとして配布されないため devDependencies の import を許可する
       'n/no-unpublished-import': 'off',
     },
   },

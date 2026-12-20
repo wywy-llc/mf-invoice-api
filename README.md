@@ -97,6 +97,37 @@ clasp list-versions
 閲覧権限がないアカウントでは失敗する場合があります。
 そのときはGASエディタのライブラリ追加画面で確認してください。
 
+### 型定義ファイルを使いたい場合
+
+clasp と TypeScript で書く場合は、`MfInvoiceApi` の型宣言を次の 2 つのどちらかで取得できます。
+どちらも同じ内容で、版はリリースタグ(semver)と同じです。
+GASエディタでは型宣言は読み込まれません。
+
+npm から入れる場合は、パッケージを追加して `tsconfig.json` の `compilerOptions.types` に足します。
+
+```bash
+npm i -D @wywyjp/mf-invoice-api-types
+```
+
+```json
+{
+  "compilerOptions": {
+    "types": ["google-apps-script", "@wywyjp/mf-invoice-api-types"]
+  }
+}
+```
+
+ファイルで取得する場合は、GitHub Release に添付した `mf-invoice-api.d.ts` を `srcDir` の外(例: `types/`)に置きます。
+
+- 最新版: https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts
+- 版を指定する場合: `https://github.com/wywy-llc/mf-invoice-api/releases/download/v<semver>/mf-invoice-api.d.ts`
+
+補足です。
+
+- 使う版は、`appsscript.json` の `version` に書いたGAS版番号から[バージョン対応表](#バージョン対応表)で選びます。
+- npm と Release での配布は、表の npm 列に版がある行から始まります。
+- それより前の版では [`examples/agent-context/mf-invoice-api.d.ts`](examples/agent-context/mf-invoice-api.d.ts) をコピーしてください。
+
 ## 3. Client ID / Client Secret を設定する
 
 API連携にはMFアプリポータルで発行する `Client ID` と `Client Secret` が必要です。取得してGASのスクリプト プロパティに設定します。
@@ -314,12 +345,16 @@ function fetchOfficeInfo() {
 
 ## バージョン対応表
 
-GASライブラリの版番号と npm の semver の対応です。
+GASライブラリの版番号と semver(リリースタグ)、型宣言の npm パッケージの版の対応です。
 `appsscript.json` に書く番号は左列の値です。
+npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyjp/mf-invoice-api-types) の版で、semver と同じ値です。
 
-| GAS版番号 | semver | 備考 |
+| GAS版番号 | semver | npm |
 | --- | --- | --- |
-| 19 | v1.1.0 / v1.2.0 | 現在の最新版(v1.2.0は文書のみの更新) |
+| 19 | v1.1.0 / v1.2.0 | 未公開 |
+
+- 19 が現在の最新版で、v1.2.0 は文書のみの更新です。
+- 型宣言の npm での配布は 19 より後の版から始まります。
 
 運用ルールは以下のとおりです。
 
@@ -327,6 +362,7 @@ GASライブラリの版番号と npm の semver の対応です。
 - 新しいGAS版を作成したら、この表に1行追加してください。
 - ドキュメントのみの変更ではGAS版番号を上げません。
 - その場合は semver だけを更新し、既存行に併記してください。
+- tag を push すると、tag と同じ版の型宣言が npm に公開され、Release に添付されます。npm 列には semver と同じ値を書いてください。
 
 ## その他のサンプルコード
 
@@ -339,8 +375,13 @@ https://github.com/wywy-llc/mf-Invoice-api-sample/blob/main/%E3%82%B3%E3%83%BC%E
 Claude Code / Codex 等のエージェントに、このライブラリを使ったコードを書かせる場合は以下を利用してください。
 
 - [`examples/agent-context/AGENTS.md`](examples/agent-context/AGENTS.md) — 名前空間・認証の定型コード・6サービスの早見表・動作サンプルをまとめた配布用ファイル。利用者(ライブラリを追加する側)の GAS プロジェクトのリポジトリにコピーして使う(Claude Code なら `CLAUDE.md` から `@AGENTS.md` で import、Codex 等はファイル名のまま自動読込)
-- [`examples/agent-context/mf-invoice-api.d.ts`](examples/agent-context/mf-invoice-api.d.ts) — 公開関数・型の統合 TypeScript 宣言。型補完・型チェックを使いたい場合に `AGENTS.md` と一緒にコピーする(方法B専用。GASエディタでは読み込まれません)
-- [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) — URLで渡して読み込ませる場合の索引・全文ドキュメント
+- [`examples/agent-context/mf-invoice-api.d.ts`](examples/agent-context/mf-invoice-api.d.ts) — 公開関数・型の統合 TypeScript 宣言。型補完・型チェックを使いたい場合に `AGENTS.md` と一緒に使う(方法B専用。GASエディタでは読み込まれません)。取得方法は 2 つあります。
+  - npm: `npm i -D @wywyjp/mf-invoice-api-types` で入れ、`tsconfig.json` の `compilerOptions.types` に足す
+  - Release: https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts (版の指定は `releases/download/v<semver>/mf-invoice-api.d.ts`)
+  - 使うGAS版に対応する版は[バージョン対応表](#バージョン対応表)で選ぶ
+- [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) — 索引・全文ドキュメント
+  - URL で渡す場合はこちら: https://wywy-llc.github.io/mf-invoice-api/llms.txt ・ https://wywy-llc.github.io/mf-invoice-api/llms-full.txt
+  - npm の `@wywyjp/mf-invoice-api-types` を入れた場合は、`AGENTS.md` とあわせて `node_modules/@wywyjp/mf-invoice-api-types/` にも入っています
 
 ## 問い合わせ
 

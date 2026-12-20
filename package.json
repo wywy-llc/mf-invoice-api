@@ -1,6 +1,7 @@
 {
   "name": "mf-invoice-api",
   "version": "1.2.0",
+  "private": true,
   "description": "マネーフォワード クラウド請求書API v3 GASクライアント",
   "main": "build/index.js",
   "license": "Apache-2.0",
@@ -12,16 +13,19 @@
   ],
   "scripts": {
     "clean": "rimraf build dist",
-    "lint": "npm run license && eslint --fix --no-error-on-unmatched-pattern src/ test/",
-    "lint:fix": "eslint --fix --no-error-on-unmatched-pattern src/ test/",
-    "lint:ci": "eslint --no-error-on-unmatched-pattern src/ test/",
-    "format": "prettier --write src/ test/",
+    "lint": "npm run license && eslint --fix --no-error-on-unmatched-pattern src/ test/ scripts/",
+    "lint:fix": "eslint --fix --no-error-on-unmatched-pattern src/ test/ scripts/",
+    "lint:ci": "eslint --no-error-on-unmatched-pattern src/ test/ scripts/",
+    "format": "prettier --write src/ test/ scripts/",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.build.json",
     "bundle": "rollup --no-treeshake -c rollup.config.mjs",
     "build": "npm run clean && npm run bundle && ncp appsscript.json dist/appsscript.json",
     "license": "license-check-and-add add -f license-config.json",
     "test": "vitest run",
     "test:mutation": "stryker run",
+    "types:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-types.ts",
+    "types:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-types.ts --check",
+    "types:check-pack": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-types-pack.ts",
     "deploy": "npm run lint && npm run test && npm run build && ncp .clasp-dev.json .clasp.json && clasp push -f",
     "deploy:prod": "npm run lint && npm run test && npm run build && ncp .clasp-prod.json .clasp.json && clasp push",
     "prepare": "husky"
@@ -45,6 +49,7 @@
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -65,6 +70,10 @@
       "vitest related --run"
     ],
     "test/**/*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "scripts/**/*.ts": [
       "eslint --fix",
       "prettier --write"
     ]

@@ -4,7 +4,8 @@
 
 - リポジトリ: https://github.com/wywy-llc/mf-invoice-api
 - ライセンス: Apache-2.0
-- 配布形態: npm パッケージではなく **GAS ライブラリ**(ライブラリ側は clasp push で公開)
+- 配布形態: 本体は **GAS ライブラリ**(ライブラリ側は clasp push で公開)、型宣言は npm の `@wywyjp/mf-invoice-api-types` でも配布(GitHub Release の asset でも配布)。npm パッケージには `AGENTS.md`・`llms.txt`・`llms-full.txt` も同梱し、`node_modules/@wywyjp/mf-invoice-api-types/` から読める
+- URL で渡す場合: https://wywy-llc.github.io/mf-invoice-api/llms.txt(索引)・https://wywy-llc.github.io/mf-invoice-api/llms-full.txt(全文)
 - スクリプトID: `1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4`
 - 名前空間: `MfInvoiceApi`(ライブラリ追加時のデフォルト識別子。clasp では `userSymbol` の値)
 - 利用者側の開発形態は2ケースあり、以降の手順が分岐する
@@ -289,7 +290,10 @@ function getBillings() {
 
 ## 型定義・詳細ドキュメント
 
-- 統合TypeScript宣言: `examples/agent-context/mf-invoice-api.d.ts`(公開関数・6サービス・全DTO・enum)。型補完に使えるのはケースB(clasp)のみ
+- 統合TypeScript宣言: `examples/agent-context/mf-invoice-api.d.ts`(公開関数・6サービス・全DTO・enum)。型補完に使えるのはケースB(clasp)のみ。取得方法は 2 つで、中身は同じ
+  - npm: `npm i -D @wywyjp/mf-invoice-api-types` で入れ、`tsconfig.json` の `compilerOptions.types` に `"google-apps-script"` と `"@wywyjp/mf-invoice-api-types"` を書く
+  - Release: https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts(版の指定は `https://github.com/wywy-llc/mf-invoice-api/releases/download/v<semver>/mf-invoice-api.d.ts`)を `srcDir` の外(例: `types/`)に置く
+  - 版は semver(リリースタグ)と同じ。`appsscript.json` の GAS 版番号との対応は README の「バージョン対応表」(npm 列あり)を見る
 - 配布用使い方カンペ: `examples/agent-context/AGENTS.md`
 - 全メソッドの詳細リファレンス: https://github.com/wywy-llc/mf-invoice-api/blob/main/docs/reference.md
 - 実装サンプル一式: https://github.com/wywy-llc/mf-Invoice-api-sample

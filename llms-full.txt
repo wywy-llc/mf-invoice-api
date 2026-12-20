@@ -170,6 +170,7 @@ function logout() {
 | メソッド | シグネチャ | 説明 |
 |---|---|---|
 | `getBillings` | `(from, to, query?, page?, perPage?, rangeKey?)` | 請求書一覧取得。`rangeKey`: `billing_date`/`due_date`/`sales_date`/`created_at`/`updated_at` |
+| `getAllBillings` | `(from, to, query?, perPage?, rangeKey?, options?)` | 請求書一覧の全ページを `UrlFetchApp.fetchAll` で並列取得し、ページ順に連結した配列を返す。`options`: `{ concurrency?(既定3), maxRetries?(既定3) }`。429・5xxのページは逐次に取り直す |
 | `createNew` | `(billingReqBody)` | インボイス制度対応形式の請求書を作成 |
 | `getBilling` | `(billingId)` | 請求書1件取得 |
 | `updateBilling` | `(billingId, billingReqBody)` | 請求書更新 |
@@ -187,6 +188,7 @@ function logout() {
 | メソッド | シグネチャ | 説明 |
 |---|---|---|
 | `getQuotes` | `(from, to, query?, page?, perPage?, rangeKey?, filters?)` | 見積書一覧取得。`rangeKey`: `quote_date`/`expired_date`/`created_at`/`updated_at` |
+| `getAllQuotes` | `(from, to, query?, perPage?, rangeKey?, filters?, options?)` | 見積書一覧の全ページを並列取得し、連結した配列を返す(方式・`options` は `getAllBillings` と同じ) |
 | `createNew` | `(quoteReqBody)` | 見積書作成 |
 | `getQuote` | `(quoteId)` | 見積書1件取得 |
 | `updateQuote` | `(quoteId, quoteReqBody)` | 見積書更新 |
@@ -275,7 +277,7 @@ function getBillings() {
 }
 ```
 
-一覧系メソッドは全て `{ data: [...], pagination: { total_count, total_pages, per_page, current_page } }` 形。`billings.data[0]` は請求書1件分のフルデータ(`id`/`pdf_url`/`partner_name`/`billing_date`/`items`/各種`excise_price_of_*`等)。
+一覧系メソッドは全て `{ data: [...], pagination: { total_count, total_pages, per_page, current_page } }` 形(`getAllBillings()` / `getAllQuotes()` だけは全ページの `data` を連結した配列を返す)。`billings.data[0]` は請求書1件分のフルデータ(`id`/`pdf_url`/`partner_name`/`billing_date`/`items`/各種`excise_price_of_*`等)。
 
 ## 既知の注意点
 

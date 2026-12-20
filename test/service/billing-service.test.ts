@@ -6,8 +6,14 @@ import {
   billingReqBodyFactory,
   billingItemFactory,
   billingItemReqBodyFactory,
+  paginationDataFactory,
 } from '../factories';
-import { stubUrlFetchJson, stubUrlFetchEmpty } from '../helpers/gas-mock';
+import {
+  stubUrlFetchJson,
+  stubUrlFetchEmpty,
+  stubUrlFetchPages,
+  makeHttpResponse,
+} from '../helpers/gas-mock';
 
 const ACCESS_TOKEN = 'test_access_token';
 const API_BASE_URL = 'https://invoice.moneyforward.com/api/v3';
@@ -116,6 +122,191 @@ describe('BillingService', () => {
       expect(() => billingService.getBillings('2024-06-01', '')).toThrow(
         'from and to are required.'
       );
+    });
+  });
+
+  describe('getAllBillings', () => {
+    // テストデータ: total_pages件のページを持つ一覧の1ページ分の応答(ページごとに別の請求書を2件ずつ持つ)
+    const buildPage = (totalPages: number) =>
+      billingsResponseFactory.build({
+        data: billingItemFactory.buildList(2),
+        pagination: paginationDataFactory.build({ total_pages: totalPages }),
+      });
+    const ok = (page: MfInvoiceApi.BillingsResponse) =>
+      makeHttpResponse(200, JSON.stringify(page));
+    const pageUrl = (page: number) =>
+      `${BASE_URL}?page=${page}&per_page=100&range_key=billing_date&from=2024-06-01&to=2024-06-30&q=`;
+
+    describe('正常系', () => {
+      it('3ページあると、2・3ページ目を1回のfetchAllで取得し、ページ順にdataを連結して返す', () => {
+        const pages = [buildPage(3), buildPage(3), buildPage(3)];
+
+        // モック: fetchが1ページ目、fetchAllが2・3ページ目を返す
+        const { fetchMock, fetchAllMock } = stubUrlFetchPages(
+          [ok(pages[0])],
+          [[ok(pages[1]), ok(pages[2])]]
+        );
+
+        const result = billingService.getAllBillings(
+          '2024-06-01',
+          '2024-06-30'
+        );
+
+        // 1. 1〜3ページ目のdataがページ順に連結される
+        expect(result).toEqual([
+          ...pages[0].data,
+          ...pages[1].data,
+          ...pages[2].data,
+        ]);
+        // 2. 1ページ目はgetBillingsと同じURLでfetchする
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledWith(
+          pageUrl(1),
+          expect.objectContaining({ method: 'get' })
+        );
+        // 3. 2・3ページ目は認証ヘッダー付きのGETとして1回のfetchAllで送る
+        expect(fetchAllMock).toHaveBeenCalledTimes(1);
+        expect(fetchAllMock).toHaveBeenCalledWith([
+          {
+            url: pageUrl(2),
+            method: 'get',
+            muteHttpExceptions: true,
+            headers: {
+              accept: 'application/json',
+              Authorization: `Bearer ${ACCESS_TOKEN}`,
+            },
+          },
+          expect.objectContaining({ url: pageUrl(3) }),
+        ]);
+      });
+
+      it('1ページしかないと、fetchAllを呼ばずに1ページ目のdataを返す', () => {
+        const page = buildPage(1);
+        const { fetchAllMock } = stubUrlFetchPages([ok(page)]);
+
+        expect(
+          billingService.getAllBillings('2024-06-01', '2024-06-30')
+        ).toEqual(page.data);
+        expect(fetchAllMock).not.toHaveBeenCalled();
+      });
+
+      it('concurrencyに2を渡して5ページあると、2・3ページ目と4・5ページ目の2回に分けてfetchAllする', () => {
+        const pages = Array.from({ length: 5 }, () => buildPage(5));
+        const { fetchAllMock } = stubUrlFetchPages(
+          [ok(pages[0])],
+          [
+            [ok(pages[1]), ok(pages[2])],
+            [ok(pages[3]), ok(pages[4])],
+          ]
+        );
+
+        const result = billingService.getAllBillings(
+          '2024-06-01',
+          '2024-06-30',
+          '',
+          100,
+          'billing_date',
+          { concurrency: 2 }
+        );
+
+        // 1. 5ページ分のdataがページ順に連結される
+        expect(result).toEqual(pages.flatMap(p => p.data));
+        // 2. fetchAllは2件ずつ2回呼ばれる
+        expect(fetchAllMock).toHaveBeenCalledTimes(2);
+        expect(
+          fetchAllMock.mock.calls.map(([reqs]) =>
+            reqs.map((r: { url: string }) => r.url)
+          )
+        ).toEqual([
+          [pageUrl(2), pageUrl(3)],
+          [pageUrl(4), pageUrl(5)],
+        ]);
+      });
+
+      it('fetchAllで429になったページがあると、そのページだけを逐次に取り直してページ順を保つ', () => {
+        const pages = [buildPage(3), buildPage(3), buildPage(3)];
+
+        // モック: 2ページ目がfetchAllで429になり、取り直しのfetchで成功する
+        const { fetchMock, sleepMock } = stubUrlFetchPages(
+          [ok(pages[0]), ok(pages[1])],
+          [[makeHttpResponse(429, 'Too Many Requests'), ok(pages[2])]]
+        );
+
+        const result = billingService.getAllBillings(
+          '2024-06-01',
+          '2024-06-30'
+        );
+
+        // 1. 取り直した2ページ目を含め、ページ順に連結される
+        expect(result).toEqual(pages.flatMap(p => p.data));
+        // 2. 2回目のfetchが2ページ目のURLで取り直す
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock).toHaveBeenNthCalledWith(
+          2,
+          pageUrl(2),
+          expect.objectContaining({ method: 'get' })
+        );
+        // 3. 取り直しの前に1回待つ
+        expect(sleepMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('異常系', () => {
+      it('5xxが取り直しの上限を超えて続くと、"Request Failed !!. 503: ..."エラー', () => {
+        const page = buildPage(2);
+        const unavailable = makeHttpResponse(503, 'Service Unavailable');
+
+        // モック: 2ページ目がfetchAllと2回の取り直しのいずれも503を返す
+        const { fetchMock } = stubUrlFetchPages(
+          [ok(page), unavailable, unavailable],
+          [[unavailable]]
+        );
+
+        expect(() =>
+          billingService.getAllBillings(
+            '2024-06-01',
+            '2024-06-30',
+            '',
+            100,
+            'billing_date',
+            { maxRetries: 2 }
+          )
+        ).toThrow('Request Failed !!. 503: Service Unavailable');
+        // 1ページ目の1回 + 取り直しの2回
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+      });
+
+      it('fetchAllで429・5xx以外の4xxになると、取り直さずに"Request Failed !!. 404: Not Found"エラー', () => {
+        const page = buildPage(2);
+        const { fetchMock } = stubUrlFetchPages(
+          [ok(page)],
+          [[makeHttpResponse(404, 'Not Found')]]
+        );
+
+        expect(() =>
+          billingService.getAllBillings('2024-06-01', '2024-06-30')
+        ).toThrow('Request Failed !!. 404: Not Found');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('concurrencyが1未満だと、"concurrency must be an integer of 1 or more."エラー', () => {
+        expect(() =>
+          billingService.getAllBillings(
+            '2024-06-01',
+            '2024-06-30',
+            '',
+            100,
+            'billing_date',
+            { concurrency: 0 }
+          )
+        ).toThrow('concurrency must be an integer of 1 or more.');
+      });
+
+      it('fromまたはtoが未指定だと、"from and to are required."エラー', () => {
+        expect(() => billingService.getAllBillings('', '2024-06-30')).toThrow(
+          'from and to are required.'
+        );
+      });
     });
   });
 

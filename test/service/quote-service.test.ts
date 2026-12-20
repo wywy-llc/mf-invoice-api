@@ -8,8 +8,14 @@ import {
   itemFactory,
   itemsResponseFactory,
   billingFactory,
+  paginationDataFactory,
 } from '../factories';
-import { stubUrlFetchJson, stubUrlFetchEmpty } from '../helpers/gas-mock';
+import {
+  stubUrlFetchJson,
+  stubUrlFetchEmpty,
+  stubUrlFetchPages,
+  makeHttpResponse,
+} from '../helpers/gas-mock';
 
 const ACCESS_TOKEN = 'test_access_token';
 const BASE_URL = 'https://invoice.moneyforward.com/api/v3/quotes';
@@ -107,6 +113,52 @@ describe('QuoteService', () => {
         'from and to are required.'
       );
       expect(() => quoteService.getQuotes('2024-06-01', '')).toThrow(
+        'from and to are required.'
+      );
+    });
+  });
+
+  describe('getAllQuotes', () => {
+    it('filtersを指定して2ページあると、全ページのURLにfiltersを載せ、ページ順にdataを連結して返す', () => {
+      // テストデータ: 2ページの一覧の各ページ応答
+      const pages = Array.from({ length: 2 }, () =>
+        quotesResponseFactory.build({
+          data: quoteFactory.buildList(2),
+          pagination: paginationDataFactory.build({ total_pages: 2 }),
+        })
+      );
+
+      // モック: fetchが1ページ目、fetchAllが2ページ目を返す
+      const { fetchMock, fetchAllMock } = stubUrlFetchPages(
+        [makeHttpResponse(200, JSON.stringify(pages[0]))],
+        [[makeHttpResponse(200, JSON.stringify(pages[1]))]]
+      );
+
+      const result = quoteService.getAllQuotes(
+        '2024-06-01',
+        '2024-06-30',
+        '',
+        100,
+        'quote_date',
+        { partnerId: 'partner_1' }
+      );
+
+      const pageUrl = (page: number) =>
+        `${BASE_URL}?page=${page}&per_page=100&range_key=quote_date&from=2024-06-01&to=2024-06-30&q=&partner_id=partner_1`;
+      // 1. 2ページ分のdataがページ順に連結される
+      expect(result).toEqual([...pages[0].data, ...pages[1].data]);
+      // 2. 1ページ目のfetchと2ページ目のfetchAllの両方にfiltersが載る
+      expect(fetchMock).toHaveBeenCalledWith(
+        pageUrl(1),
+        expect.objectContaining({ method: 'get' })
+      );
+      expect(fetchAllMock).toHaveBeenCalledWith([
+        expect.objectContaining({ url: pageUrl(2), method: 'get' }),
+      ]);
+    });
+
+    it('fromまたはtoが未指定だと、"from and to are required."エラー', () => {
+      expect(() => quoteService.getAllQuotes('2024-06-01', '')).toThrow(
         'from and to are required.'
       );
     });

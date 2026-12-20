@@ -112,6 +112,45 @@ export class ServiceBase {
   }
 
   /**
+   * 全ページ取得で1回のfetchAllにまとめるリクエスト数の既定値。
+   * MFの公式ガイドの目安「エンドポイントごとに1秒3回まで」に合わせている。
+   */
+  static readonly DEFAULT_FETCH_ALL_CONCURRENCY = 3;
+
+  /**
+   * 全ページ取得で429・5xxになったページを取り直す回数の既定値
+   */
+  static readonly DEFAULT_FETCH_ALL_MAX_RETRIES = 3;
+
+  /**
+   * 取り直しの待ち時間の単位(ミリ秒)。n回目の取り直しの前に n × この値だけ待つ
+   */
+  private static readonly RETRY_WAIT_MS = 1000;
+
+  /**
+   * 取り直しで回復しうる応答コードかどうか(429 Too Many Requests と 5xx)
+   * @param responseCode 応答コード
+   */
+  private static isRetryableStatus(responseCode: number): boolean {
+    return responseCode === 429 || (responseCode >= 500 && responseCode <= 599);
+  }
+
+  /**
+   * 送信前のリクエストURLを実行ログへ出力する(requestLogEnabledが有効な時のみ)
+   * - 認証情報はヘッダー側のため、このログには出力されない
+   * - 利用者の入力そのものである検索語はマスクする(各種IDはログに残る)
+   * @param method リクエストメソッド
+   * @param reqUrl リクエストURL
+   */
+  private static logRequestUrl(method: string, reqUrl: string): void {
+    if (ServiceBase.requestLogEnabled) {
+      console.info(
+        `Request URL: ${method} ${ServiceBase.maskSearchQuery(reqUrl)}`
+      );
+    }
+  }
+
+  /**
    * アクセストークンを取得する関数。リクエストの都度呼び出すことで、
    * OAuth2ライブラリ側の有効期限チェック・自動リフレッシュに追従させる。
    */
@@ -150,14 +189,8 @@ export class ServiceBase {
       options.contentType = 'application/json';
     }
     // GASの実行ログから実際のリクエスト内容を追跡できるようにする
-    // - 認証情報はgetHeadersが組み立てるoptions.headers側のため、このログには出力されない
-    // - 利用者の入力そのものである検索語はマスクする(各種IDはログに残る)
-    // - ログ量が問題になる利用者はrequestLogEnabledで抑止できる
-    if (ServiceBase.requestLogEnabled) {
-      console.info(
-        `Request URL: ${method} ${ServiceBase.maskSearchQuery(reqUrl)}`
-      );
-    }
+    // (ログ量が問題になる利用者はrequestLogEnabledで抑止できる)
+    ServiceBase.logRequestUrl(method, reqUrl);
     const res = UrlFetchApp.fetch(reqUrl, options);
     if (res.getResponseCode() >= 400) {
       // 失敗の事実とパスのみ記録する
@@ -295,12 +328,167 @@ export class ServiceBase {
     rangeKey: string,
     extraQuery?: Record<string, string | undefined>
   ): T {
-    const reqUrl = this.appendQuery(
+    const reqUrl = this.buildListWithRangeUrl(
+      baseUrl,
+      from,
+      to,
+      query,
+      page,
+      perPage,
+      rangeKey,
+      extraQuery
+    );
+    return this.request<T>(reqUrl, ReqMethod.get);
+  }
+
+  /**
+   * 期間・検索文字列・ページングで絞り込む一覧取得のリクエストURLを組み立てる
+   * (fetchListWithRangeとfetchAllPagesWithRangeで共通)
+   * @param baseUrl リソースのベースURL
+   * @param from 検索範囲_開始日
+   * @param to 検索範囲_終了日
+   * @param query 検索文字列(encodeSearchQueryで二重エンコードを避ける)
+   * @param page ページ番号
+   * @param perPage 1ページあたりの件数
+   * @param rangeKey 検索範囲キー
+   * @param extraQuery 追加の絞込クエリ(値が空の場合は付与しない)
+   * @returns リクエストURL
+   */
+  protected buildListWithRangeUrl(
+    baseUrl: string,
+    from: string,
+    to: string,
+    query: string,
+    page: number,
+    perPage: number,
+    rangeKey: string,
+    extraQuery?: Record<string, string | undefined>
+  ): string {
+    return this.appendQuery(
       `${baseUrl}?page=${page}&per_page=${perPage}&range_key=${rangeKey}&from=${encodeURIComponent(
         from
       )}&to=${encodeURIComponent(to)}&q=${this.encodeSearchQuery(query)}`,
       extraQuery ?? {}
     );
-    return this.request<T>(reqUrl, ReqMethod.get);
+  }
+
+  /**
+   * 期間・検索文字列で絞り込む一覧の全ページを取得し、ページ順にdataを連結して返す
+   * (billing/quoteのgetAllBillings・getAllQuotesで共通の実装)
+   *
+   * 1ページ目を取得してtotal_pagesを得た後、2ページ目以降をconcurrency件ずつ
+   * UrlFetchApp.fetchAllで並列に取得する。
+   * - 429・5xxのページは、そのページだけを逐次に取り直す(待ち時間を挟み、最大maxRetries回)
+   * - それ以外の4xx、および取り直しても429・5xxのままのページはprocessResponseと同じ例外を投げる
+   * @param baseUrl リソースのベースURL
+   * @param from 検索範囲_開始日
+   * @param to 検索範囲_終了日
+   * @param query 検索文字列
+   * @param perPage 1ページあたりの件数
+   * @param rangeKey 検索範囲キー
+   * @param extraQuery 追加の絞込クエリ(値が空の場合は付与しない)
+   * @param options 並列数・取り直し回数
+   * @returns 全ページのdataをページ順に連結した配列
+   */
+  protected fetchAllPagesWithRange<E>(
+    baseUrl: string,
+    from: string,
+    to: string,
+    query: string,
+    perPage: number,
+    rangeKey: string,
+    extraQuery?: Record<string, string | undefined>,
+    options: MfInvoiceApi.FetchAllPagesOptions = {}
+  ): E[] {
+    const concurrency =
+      options.concurrency ?? ServiceBase.DEFAULT_FETCH_ALL_CONCURRENCY;
+    const maxRetries =
+      options.maxRetries ?? ServiceBase.DEFAULT_FETCH_ALL_MAX_RETRIES;
+    if (!Number.isInteger(concurrency) || concurrency < 1) {
+      throw new Error('concurrency must be an integer of 1 or more.');
+    }
+    if (!Number.isInteger(maxRetries) || maxRetries < 0) {
+      throw new Error('maxRetries must be an integer of 0 or more.');
+    }
+    type ListResponse = { data: E[]; pagination: MfInvoiceApi.PaginationData };
+    const urlOf = (page: number) =>
+      this.buildListWithRangeUrl(
+        baseUrl,
+        from,
+        to,
+        query,
+        page,
+        perPage,
+        rangeKey,
+        extraQuery
+      );
+
+    const firstUrl = urlOf(1);
+    const first = this.processWithRetry<ListResponse>(
+      this.fetch(firstUrl, ReqMethod.get),
+      firstUrl,
+      maxRetries
+    );
+    const pages: E[][] = [first.data];
+    const totalPages = first.pagination?.total_pages ?? 1;
+
+    for (let start = 2; start <= totalPages; start += concurrency) {
+      const urls: string[] = [];
+      for (
+        let page = start;
+        page < start + concurrency && page <= totalPages;
+        page++
+      ) {
+        urls.push(urlOf(page));
+      }
+      // アクセストークンの期限切れに追従させつつ、取得はバッチごとに1回に抑える
+      const headers = this.getHeaders();
+      const requests: GoogleAppsScript.URL_Fetch.URLFetchRequest[] = urls.map(
+        url => {
+          ServiceBase.logRequestUrl(ReqMethod.get, url);
+          return {
+            url,
+            method: ReqMethod.get,
+            muteHttpExceptions: true,
+            headers,
+          };
+        }
+      );
+      const responses = UrlFetchApp.fetchAll(requests);
+      responses.forEach((res, i) => {
+        pages.push(
+          this.processWithRetry<ListResponse>(res, urls[i], maxRetries).data
+        );
+      });
+    }
+    return ([] as E[]).concat(...pages);
+  }
+
+  /**
+   * GETの応答が429・5xxの間は待ち時間を挟んで同じURLを逐次に取り直し、最後の応答をprocessResponseで処理する
+   * @param res 最初の応答
+   * @param reqUrl 取り直すリクエストURL
+   * @param maxRetries 取り直しの上限回数
+   * @returns レスポンスを処理した結果
+   */
+  private processWithRetry<T>(
+    res: GoogleAppsScript.URL_Fetch.HTTPResponse,
+    reqUrl: string,
+    maxRetries: number
+  ): T {
+    let current = res;
+    for (
+      let attempt = 1;
+      attempt <= maxRetries &&
+      ServiceBase.isRetryableStatus(current.getResponseCode());
+      attempt++
+    ) {
+      console.warn(
+        `Retry ${attempt}/${maxRetries} after ${current.getResponseCode()}: ${reqUrl.split('?')[0]}`
+      );
+      Utilities.sleep(ServiceBase.RETRY_WAIT_MS * attempt);
+      current = this.fetch(reqUrl, ReqMethod.get);
+    }
+    return this.processResponse(current) as T;
   }
 }

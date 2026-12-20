@@ -69,6 +69,33 @@ export function stubUrlFetchEmpty() {
 }
 
 /**
+ * 全ページ取得(fetchAllPagesWithRange)用に UrlFetchApp.fetch・UrlFetchApp.fetchAll・Utilities.sleep をモックする
+ *
+ * fetch は fetchResponses を呼び出し順に1件ずつ返し(1ページ目と取り直しで使われる)、
+ * fetchAll は fetchAllBatches を呼び出し順に1バッチずつ返す。
+ * 取り直しの待ち時間で実時間を使わないよう、Utilities.sleep は何もしないモックにする。
+ *
+ * @example
+ * const { fetchMock, fetchAllMock } = stubUrlFetchPages(
+ *   [makeHttpResponse(200, JSON.stringify(page1))],
+ *   [[makeHttpResponse(200, JSON.stringify(page2))]]
+ * );
+ */
+export function stubUrlFetchPages(
+  fetchResponses: GoogleAppsScript.URL_Fetch.HTTPResponse[],
+  fetchAllBatches: GoogleAppsScript.URL_Fetch.HTTPResponse[][] = []
+) {
+  const fetchMock = vi.fn();
+  fetchResponses.forEach(res => fetchMock.mockReturnValueOnce(res));
+  const fetchAllMock = vi.fn();
+  fetchAllBatches.forEach(batch => fetchAllMock.mockReturnValueOnce(batch));
+  const sleepMock = vi.fn();
+  vi.stubGlobal('UrlFetchApp', { fetch: fetchMock, fetchAll: fetchAllMock });
+  vi.stubGlobal('Utilities', { sleep: sleepMock });
+  return { fetchMock, fetchAllMock, sleepMock };
+}
+
+/**
  * エラーレスポンス(4xx/5xx)を返す UrlFetchApp.fetch モックを設定する
  *
  * processResponse は 400 以上のとき `Request Failed !!. {code}: {body}` を throw する

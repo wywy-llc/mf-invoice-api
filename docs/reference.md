@@ -80,6 +80,53 @@ function listPaidBillings() {
 }
 ```
 
+### getAllBillings
+
+請求書一覧の全ページを取得する。1ページ目で総ページ数を得て、2ページ目以降を `options.concurrency` 件ずつ `UrlFetchApp.fetchAll` で並列に取得し、ページ順に連結した配列を返す。ページ数が多いほど [`getBillings`](#getbillings) を1ページずつ呼ぶより速い。
+
+**構文**
+
+```javascript
+const billings = client.billings.getAllBillings(from, to, query, perPage, rangeKey, options);
+```
+
+**引数**
+
+| 引数 | 型 | 必須 | 説明 |
+|---|---|---|---|
+| `from` | string | ○ | 検索範囲の開始日(`YYYY-MM-DD`) |
+| `to` | string | ○ | 検索範囲の終了日 |
+| `query` | string | - | 検索文字列。扱いは [`getBillings`](#getbillings) と同じ |
+| `perPage` | number | - | 1ページあたりの件数(省略時は100) |
+| `rangeKey` | `BillingRangeKey` | - | 期間の絞込対象(省略時は請求日) |
+| `options` | object | - | `{ concurrency?, maxRetries? }`。`concurrency` は1回の `fetchAll` で並列に送るリクエスト数(省略時は3、1以上の整数)、`maxRetries` は429・5xxになったページを取り直す上限回数(省略時は3、0以上の整数) |
+
+**戻り値**
+
+全ページの `data` をページ順に連結した配列。各要素は [`getBillings`](#getbillings) の `data` の要素と同じ形。
+
+**エラー時の挙動**
+
+- 429・5xxになったページは、そのページだけを待ち時間(n回目は n 秒)を挟んで逐次に取り直す。上限回数を超えても失敗したままなら例外を投げる
+- 429・5xx以外の4xxは、取り直さずに [`getBillings`](#getbillings) と同じ例外(`Request Failed !!. {code}: {body}`)を投げる
+- MFの公式ガイドの目安は「エンドポイントごとに1秒3回まで」のため、`concurrency` を3より大きくすると429が増えうる
+
+**実装例**
+
+```javascript
+function listAllPaidBillings() {
+  const props = PropertiesService.getScriptProperties();
+  const client = MfInvoiceApi.createClient(props.getProperty('CLIENT_ID'), props.getProperty('CLIENT_SECRET'));
+  const dateUtil = MfInvoiceApi.getDateUtil(new Date());
+  const billings = client.billings.getAllBillings(
+    dateUtil.getEndDateLastMonth(),
+    dateUtil.getEndDateNextMonth(),
+    '入金済み'
+  );
+  console.log('件数: ' + billings.length);
+}
+```
+
 ### createNew
 
 インボイス制度に対応した形式で請求書を作成する。
@@ -432,6 +479,32 @@ function listQuotes() {
   console.log('件数: ' + res.pagination.total_count);
 }
 ```
+
+### getAllQuotes
+
+見積書一覧の全ページを取得する。取得の方式・`options`・エラー時の挙動は [`getAllBillings`](#getallbillings) と同じ。
+
+**構文**
+
+```javascript
+const quotes = client.quotes.getAllQuotes(from, to, query, perPage, rangeKey, filters, options);
+```
+
+**引数**
+
+| 引数 | 型 | 必須 | 説明 |
+|---|---|---|---|
+| `from` | string | ○ | 検索範囲の開始日 |
+| `to` | string | ○ | 検索範囲の終了日 |
+| `query` | string | - | 検索文字列。扱いは [`getQuotes`](#getquotes) と同じ |
+| `perPage` | number | - | 1ページあたりの件数(省略時は100) |
+| `rangeKey` | `QuoteRangeKey` | - | 期間の絞込対象(省略時は見積日) |
+| `filters` | object | - | [`getQuotes`](#getquotes) と同じ絞込 |
+| `options` | object | - | `{ concurrency?, maxRetries? }`([`getAllBillings`](#getallbillings) と同じ) |
+
+**戻り値**
+
+全ページの見積書(`Quote`)をページ順に連結した配列。
 
 ### createNew
 

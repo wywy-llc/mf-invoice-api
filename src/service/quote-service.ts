@@ -42,14 +42,62 @@ export class QuoteService extends ServiceBase {
       page,
       perPage,
       rangeKey,
-      {
-        partner_id: filters?.partnerId,
-        document_number: filters?.documentNumber,
-        status: filters?.status,
-        partner_name: filters?.partnerName,
-        tags: filters?.tags,
-      }
+      QuoteService.toFilterQuery(filters)
     );
+  }
+
+  /**
+   * 見積書一覧の全ページ取得
+   * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
+   * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
+   * @param {string} from 検索範囲_開始日
+   * @param {string} to 検索範囲_終了日
+   * @param {string} query 検索文字列(getQuotesと同じ扱い)
+   * @param {number} perPage 1ページあたりのデータ数
+   * @param {QuoteRangeKey} rangeKey 検索範囲_キー
+   * @param {MfInvoiceApi.QuoteListFilters} filters 取引先ID等での絞込(getQuotesと同じ扱い)
+   * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
+   * @returns {MfInvoiceApi.Quote[]} 全ページの見積書をページ順に連結した配列
+   */
+  getAllQuotes(
+    from: string,
+    to: string,
+    query: string = '',
+    perPage: number = 100,
+    rangeKey: QuoteRangeKey = 'quote_date',
+    filters?: MfInvoiceApi.QuoteListFilters,
+    options?: MfInvoiceApi.FetchAllPagesOptions
+  ): MfInvoiceApi.Quote[] {
+    if (!from || !to) {
+      throw new Error('from and to are required.');
+    }
+    return this.fetchAllPagesWithRange<MfInvoiceApi.Quote>(
+      this.baseUrl,
+      from,
+      to,
+      query,
+      perPage,
+      rangeKey,
+      QuoteService.toFilterQuery(filters),
+      options
+    );
+  }
+
+  /**
+   * 見積書一覧の絞込パラメータをクエリ名へ写す
+   * @param filters 絞込パラメータ
+   * @returns クエリ名をキーにした絞込クエリ
+   */
+  private static toFilterQuery(
+    filters?: MfInvoiceApi.QuoteListFilters
+  ): Record<string, string | undefined> {
+    return {
+      partner_id: filters?.partnerId,
+      document_number: filters?.documentNumber,
+      status: filters?.status,
+      partner_name: filters?.partnerName,
+      tags: filters?.tags,
+    };
   }
 
   /**

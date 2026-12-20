@@ -1,7 +1,7 @@
 {
   "name": "@wywyjp/mf-invoice-api-types",
   "version": "1.2.0",
-  "description": "マネーフォワード クラウド請求書API v3 GASライブラリ (MfInvoiceApi) の型宣言",
+  "description": "TypeScript declarations for MfInvoiceApi, the Google Apps Script client for MoneyForward Cloud Invoice API v3 / マネーフォワード クラウド請求書API v3 GASライブラリの型宣言",
   "types": "index.d.ts",
   "files": [
     "index.d.ts",
@@ -23,7 +23,14 @@
     "google-apps-script",
     "clasp",
     "moneyforward",
-    "types"
+    "types",
+    "typescript",
+    "apps-script",
+    "gas",
+    "moneyforward-cloud",
+    "invoice",
+    "mf-invoice-api",
+    "llms-txt"
   ],
   "dependencies": {
     "@types/google-apps-script": "^2.0.19"

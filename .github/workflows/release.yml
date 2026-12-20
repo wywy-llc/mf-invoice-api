@@ -1,7 +1,7 @@
 name: Release
 
 # v* の tag の push で、型宣言を生成して npm に公開し、同じ .d.ts を Release に添付する。
-# npm への公開は trusted publishing (OIDC) で行い、token を使わない。
+# npm への公開は trusted publishing (OIDC) で行い、token を使わない。公開済みの版の tag でも最後まで通る。
 # npm の package 設定で、この repo とこの file 名 (release.yml) を trusted publisher に登録しておく。
 on:
   push:
@@ -40,9 +40,9 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
 
-      # trusted publishing には npm 11.5.1 以上が要る
+      # trusted publishing には npm 11.5.1 以上が要る。次の major で予告なく壊れないよう 11 に留める
       - name: Update npm
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
 
       - name: Install dependencies
         run: npm ci
@@ -58,9 +58,19 @@ jobs:
       - name: Check package contents (npm pack --dry-run)
         run: npm run types:check-pack
 
+      # 公開済みの版 (初回に手で公開した版など) は publish を飛ばし、Release への添付へ進む。
+      # npm view は版が無いと出力が空で exit 1 になる。通信の失敗も同じ形になるが、その時は publish が公開済みの版を拒んで止まる
       - name: Publish to npm
         working-directory: packages/mf-invoice-api-types
-        run: npm publish --provenance --access public
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          published="$(npm view "${name}@${version}" version 2> /dev/null || true)"
+          if [ "$published" = "$version" ]; then
+            echo "${name}@${version} は公開済みのため publish を飛ばす"
+          else
+            npm publish --provenance --access public
+          fi
 
       - name: Attach types to GitHub Release
         env:

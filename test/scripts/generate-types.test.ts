@@ -223,7 +223,10 @@ describe('findPackProblems', () => {
 
   it('index.d.ts が無く想定外のファイルがあると、両方を示す文を返す', () => {
     expect(
-      findPackProblems(['LICENSE', 'README.md', 'package.json', '.gitignore'])
+      findPackProblems([
+        ...EXPECTED_PACK_FILES.filter(f => f !== 'index.d.ts'),
+        '.gitignore',
+      ])
     ).toEqual([
       'パッケージに index.d.ts が無い',
       'パッケージに想定外の .gitignore が入る',

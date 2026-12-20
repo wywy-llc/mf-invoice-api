@@ -6,6 +6,7 @@
  * src/@types/*.d.ts から配布用の統合型宣言を生成する。
  *
  * - `node scripts/generate-types.ts`: examples/agent-context と packages/mf-invoice-api-types へ書き、
+ *   AI エージェント向けの資料 (AGENT_DOCS) を型パッケージへ写し、
  *   型パッケージの package.json の version に root の version を写す(型パッケージの版は手で書かない)
  * - `node scripts/generate-types.ts --check`: commit 済みの配布物と生成結果の差、および型パッケージと root の版の差を検出し、差があれば exit 1
  */
@@ -210,6 +211,16 @@ export const EXAMPLES_OUTPUT = path.join(
 );
 export const PACKAGE_DIR = path.join(ROOT, 'packages/mf-invoice-api-types');
 
+/**
+ * 型パッケージに同梱する AI エージェント向けの資料(パッケージ内の名前 → repo 内の写し元)。
+ * 利用者の node_modules からエージェントが見つけられるように同梱する
+ */
+export const AGENT_DOCS: Readonly<Record<string, string>> = {
+  'llms.txt': 'llms.txt',
+  'llms-full.txt': 'llms-full.txt',
+  'AGENTS.md': 'examples/agent-context/AGENTS.md',
+};
+
 /** 生成して repo の prettier 設定で整形する */
 export async function buildDistTypes(
   sources: readonly TypeSource[]
@@ -291,6 +302,13 @@ async function main(args: readonly string[]): Promise<number> {
     mkdirSync(path.dirname(output), { recursive: true });
     writeFileSync(output, generated);
     console.log(`wrote ${path.relative(ROOT, output)}`);
+  }
+  for (const [name, from] of Object.entries(AGENT_DOCS)) {
+    writeFileSync(
+      path.join(PACKAGE_DIR, name),
+      readFileSync(path.join(ROOT, from), 'utf8')
+    );
+    console.log(`wrote ${path.relative(ROOT, path.join(PACKAGE_DIR, name))}`);
   }
   const packageJsonPath = path.join(PACKAGE_DIR, 'package.json');
   writeFileSync(

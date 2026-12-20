@@ -14,9 +14,12 @@ import { fileURLToPath } from 'node:url';
 
 /** 型パッケージに入れてよいファイル */
 export const EXPECTED_PACK_FILES: readonly string[] = [
+  'AGENTS.md',
   'LICENSE',
   'README.md',
   'index.d.ts',
+  'llms-full.txt',
+  'llms.txt',
   'package.json',
 ];
 

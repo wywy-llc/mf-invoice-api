@@ -4,7 +4,8 @@
 
 - リポジトリ: https://github.com/wywy-llc/mf-invoice-api
 - ライセンス: Apache-2.0
-- 配布形態: npm パッケージではなく **GAS ライブラリ**(ライブラリ側は clasp push で公開)。型宣言だけは npm パッケージ `@wywyjp/mf-invoice-api-types` と GitHub Release の asset でも配布
+- 配布形態: 本体は **GAS ライブラリ**(ライブラリ側は clasp push で公開)、型宣言は npm の `@wywyjp/mf-invoice-api-types` でも配布(GitHub Release の asset でも配布)。npm パッケージには `AGENTS.md`・`llms.txt`・`llms-full.txt` も同梱し、`node_modules/@wywyjp/mf-invoice-api-types/` から読める
+- URL で渡す場合: https://wywy-llc.github.io/mf-invoice-api/llms.txt(索引)・https://wywy-llc.github.io/mf-invoice-api/llms-full.txt(全文)
 - スクリプトID: `1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4`
 - 名前空間: `MfInvoiceApi`(ライブラリ追加時のデフォルト識別子。clasp では `userSymbol` の値)
 - 利用者側の開発形態は2ケースあり、以降の手順が分岐する

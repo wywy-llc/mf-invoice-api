@@ -20,6 +20,15 @@ npm i -D @wywyjp/mf-invoice-api-types
 }
 ```
 
+## AI エージェント向けの資料
+
+AI コーディングエージェントが `node_modules/@wywyjp/mf-invoice-api-types/` から読めるように、次の資料を同梱しています。
+
+- `AGENTS.md`: 名前空間・認証の定型コード・6サービスの早見表・動作サンプル
+- `llms.txt` / `llms-full.txt`: 索引と全文ドキュメント
+
+URL で渡す場合は https://wywy-llc.github.io/mf-invoice-api/llms.txt と https://wywy-llc.github.io/mf-invoice-api/llms-full.txt を使います。
+
 ## 版
 
 パッケージの版はリポジトリの tag (semver) と同じです。

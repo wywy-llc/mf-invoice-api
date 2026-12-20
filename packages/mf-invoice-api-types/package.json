@@ -4,7 +4,10 @@
   "description": "マネーフォワード クラウド請求書API v3 GASライブラリ (MfInvoiceApi) の型宣言",
   "types": "index.d.ts",
   "files": [
-    "index.d.ts"
+    "index.d.ts",
+    "AGENTS.md",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "license": "Apache-2.0",
   "repository": {

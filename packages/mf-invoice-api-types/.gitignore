@@ -1,2 +1,5 @@
-# npm run types:generate が src/@types から生成する
+# npm run types:generate が src/@types から生成し、root と examples/agent-context から写す
 index.d.ts
+AGENTS.md
+llms.txt
+llms-full.txt

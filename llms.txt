@@ -1,8 +1,10 @@
 # mf-invoice-api
 
-> マネーフォワード クラウド請求書API v3 用の Google Apps Script(GAS)クライアントライブラリ。スクリプトID `1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4` を GAS プロジェクトのライブラリとして追加すると、名前空間 `MfInvoiceApi` から利用できる。追加方法は利用者の開発形態で異なる — GASエディタならライブラリの「＋」でスクリプトIDを検索、clasp なら `appsscript.json` の `dependencies.libraries` に記述して `clasp push`。ライブラリ本体は npm パッケージではなく GAS ライブラリとして配布(型宣言だけは npm パッケージ `@wywyjp/mf-invoice-api-types` でも配布)。ライセンス Apache-2.0。
+> マネーフォワード クラウド請求書API v3 用の Google Apps Script(GAS)クライアントライブラリ。スクリプトID `1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4` を GAS プロジェクトのライブラリとして追加すると、名前空間 `MfInvoiceApi` から利用できる。追加方法は利用者の開発形態で異なる — GASエディタならライブラリの「＋」でスクリプトIDを検索、clasp なら `appsscript.json` の `dependencies.libraries` に記述して `clasp push`。本体は GAS ライブラリとして配布し、型宣言は npm の `@wywyjp/mf-invoice-api-types` でも配布する。ライセンス Apache-2.0。
 
 このファイルは AI コーディングエージェント(Claude Code / Codex 等)向けの索引。全文は同ディレクトリの `llms-full.txt` を参照。
+
+URL で渡す場合はこちら: https://wywy-llc.github.io/mf-invoice-api/llms.txt(索引)・https://wywy-llc.github.io/mf-invoice-api/llms-full.txt(全文)。npm の `@wywyjp/mf-invoice-api-types` を入れた project では、同じ資料と `AGENTS.md` が `node_modules/@wywyjp/mf-invoice-api-types/` にある。
 
 ## セットアップ
 

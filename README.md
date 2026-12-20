@@ -379,7 +379,9 @@ Claude Code / Codex 等のエージェントに、このライブラリを使っ
   - npm: `npm i -D @wywyjp/mf-invoice-api-types` で入れ、`tsconfig.json` の `compilerOptions.types` に足す
   - Release: https://github.com/wywy-llc/mf-invoice-api/releases/latest/download/mf-invoice-api.d.ts (版の指定は `releases/download/v<semver>/mf-invoice-api.d.ts`)
   - 使うGAS版に対応する版は[バージョン対応表](#バージョン対応表)で選ぶ
-- [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) — URLで渡して読み込ませる場合の索引・全文ドキュメント
+- [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) — 索引・全文ドキュメント
+  - URL で渡す場合はこちら: https://wywy-llc.github.io/mf-invoice-api/llms.txt ・ https://wywy-llc.github.io/mf-invoice-api/llms-full.txt
+  - npm の `@wywyjp/mf-invoice-api-types` を入れた場合は、`AGENTS.md` とあわせて `node_modules/@wywyjp/mf-invoice-api-types/` にも入っています
 
 ## 問い合わせ
 

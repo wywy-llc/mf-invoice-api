@@ -32,7 +32,8 @@ jobs:
         run: |
           mkdir -p _site
           cp llms.txt llms-full.txt _site/
-          cp docs/reference.md _site/reference.md
+          # docs/ からの相対リンク (../README.md など) は配信先に無いので、GitHub の絶対 URL に書き換える
+          sed -E 's#\]\(\.\./([^)]*)\)#](https://github.com/wywy-llc/mf-invoice-api/blob/main/\1)#g' docs/reference.md > _site/reference.md
           cp examples/agent-context/AGENTS.md examples/agent-context/mf-invoice-api.d.ts _site/
           cat > _site/index.html <<'EOF'
           <!doctype html>

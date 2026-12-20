@@ -44,7 +44,7 @@
 
 npm 側の設定 (package の Settings): trusted publisher に `wywy-llc/mf-invoice-api` の `release.yml` を `npm publish` 許可で登録してある。Publishing access は 2FA 必須で、2FA を迂回する token を拒む。手で公開する時は、利用者が security key の 2FA で `npm publish` する。
 
-GAS ライブラリの版: `npm run deploy:prod` (実行前にユーザーに確認する) の後、利用者が GAS エディタでデプロイを作って版番号を得る。デプロイは「新バージョン」で作る。既存の版を選んだまま保存すると新しい code が版に入らない (版 20 は版 19 と同じ code になった)。版を作ったら、本番の scriptId と `"rootDir":"."` を書いた `.clasp.json` を置いた別 dir で `clasp pull --versionNumber <版>` を打ち、取った `index.js` が `dist/index.js` と一致するかを確かめる (repo 直下で pull すると `dist/` を上書きする)。その後、README の対応表と、README・`llms-full.txt`・`examples/agent-context/AGENTS.md` の `"version"` を新しい版番号にして `npm run types:generate` を打つ。
+GAS ライブラリの版: `git fetch` の後、origin/main の最新を checkout した worktree で `npm run deploy:prod` (実行前にユーザーに確認する) を打つ。古い checkout から打つと main の機能を欠いた code が版に入り、npm の型と食い違うためである (版 20 は `getAllBillings` を欠くのに、対応表では v2.0.x の型に対応させていた)。その後、利用者が GAS エディタでデプロイを作って版番号を得る。デプロイは「新バージョン」で作る。既存の版を選んだまま保存すると新しい code が版に入らない (版 20 は版 19 と同じ code になった)。版を作ったら、本番の scriptId と `"rootDir":"."` を書いた `.clasp.json` を置いた別 dir で `clasp pull --versionNumber <版>` を打ち、取った `index.js` が `dist/index.js` と一致するかを確かめる (repo 直下で pull すると `dist/` を上書きする)。その後、README の対応表と、README・`llms-full.txt`・`examples/agent-context/AGENTS.md` の `"version"` を新しい版番号にして `npm run types:generate` を打つ。
 
 ## 構成
 

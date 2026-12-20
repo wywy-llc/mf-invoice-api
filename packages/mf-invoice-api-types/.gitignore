@@ -1,0 +1,2 @@
+# npm run types:generate が src/@types から生成する
+index.d.ts

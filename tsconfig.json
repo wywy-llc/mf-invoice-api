@@ -22,6 +22,7 @@
   "include": [
     "src/**/*",
     "test/**/*",
+    "scripts/**/*",
     "rollup.config.mjs",
     "vitest.config.mts"
   ]

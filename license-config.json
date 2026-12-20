@@ -17,6 +17,7 @@
     "build",
     "docs",
     "examples",
+    "packages",
     "eslint.config.mjs",
     "rollup.config.mjs",
     "test",

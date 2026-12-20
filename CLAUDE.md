@@ -21,12 +21,16 @@
 - `npm run typecheck` — `tsc --noEmit` に加え、build 用の `tsconfig.build.json` (src だけ、テストの型なし) でも検査する
 - `npm test` — `vitest run`(coverage 常時有効)。1 ファイルだけ: `npx vitest run test/lib/date-util.test.ts`
 - `npm run test:mutation` — Stryker (vitest-runner、typescript-checker なし) で mutation testing を行い、score を表示して `reports/mutation/mutation.html` に出す。設定は `stryker.config.json`。CI と pre-commit では走らない
+- `npm run types:generate` — `src/@types/*.d.ts` から配布用の統合型宣言を生成し、`examples/agent-context/mf-invoice-api.d.ts` と `packages/mf-invoice-api-types/index.d.ts` (gitignore 済み) に書く。内部用の宣言の除外一覧は `scripts/generate-types.ts` にだけ置く。`src/@types/` を変えたら実行して commit する
+- `npm run types:check` — 生成結果と commit 済みの examples の差、型パッケージと root の版の差を検出する。CI が使う
+- `npm run types:check-pack` — 型パッケージの `npm pack --dry-run` の中身が `.d.ts`・`package.json`・`README.md`・`LICENSE` だけかを確かめる。先に `types:generate` が要る
 - `npm run build` — Rollup で `dist/` に出力する。target は es2020 に留める (理由は `tsconfig.json` のコメント)。`package.json` の `main` は `build/index.js` を指すが、実際の出力先は `dist/` である(既知の不整合。黙って直さない)
 - `npm run deploy` — lint・test・build の後、**dev** の GAS プロジェクトへ `clasp push -f`。確認なしで実行してよい
 - `npm run deploy:prod` — 同じ手順で**本番**の GAS プロジェクトへ `clasp push`。本番への反映は戻せないため、実行前にユーザーに確認する
 - deploy 系には gitignore 済みの `.clasp-dev.json` / `.clasp-prod.json` とローカルの `clasp login` が要る
 - pre-commit(`.husky/pre-commit`): `lint-staged`(eslint --fix・prettier、`src/**/*.ts` は `vitest related --run`)→ `tsc --noEmit`
-- CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test`
+- CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test` → `types:check` → `types:check-pack`
+- release(`.github/workflows/release.yml`): `v*` の tag の push で型宣言を生成し、`@wywy-llc/mf-invoice-api-types` を npm に公開して、同じ `.d.ts` を Release に添付する。型パッケージの版は root の `version` と同じにする
 
 ## 構成
 
@@ -35,7 +39,9 @@
 - `src/service/` — MF API のリソースごとのサービス。すべて `service-base.ts` を継承する。リソースの追加は skill `add-mf-service` に従う
 - `src/@types/` — `lib/`・`service/` の各モジュールと 1:1 に対応する `.d.ts`
 - 外部 GAS ライブラリ `OAuth2`(apps-script-oauth2)に依存する。`appsscript.json` で宣言し、npm の依存には現れない
-- `test/` — `src/` と同じ並びの単体テスト(`lib/`・`service/`)、GAS モックの helper(`helpers/`)、ファクトリー(`factories/`)
+- `scripts/` — 配布用の型宣言の生成と検査(Node で直接実行する TypeScript)
+- `packages/mf-invoice-api-types/` — 型だけの npm パッケージ `@wywy-llc/mf-invoice-api-types`。`index.d.ts` は生成物
+- `test/` — `src/` と同じ並びの単体テスト(`lib/`・`service/`・`scripts/`)、GAS モックの helper(`helpers/`)、ファクトリー(`factories/`)
 
 ## 開発規約
 

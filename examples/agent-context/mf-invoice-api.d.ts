@@ -1,27 +1,29 @@
 /**
  * MfInvoiceApi — GAS ライブラリ公開API 統合型定義(配布用)
  *
- * このファイルは `src/@types/*.d.ts` を1ファイルへ集約した配布物です。
- * ビルド成果物(dist/)ではなく手動生成物です。
- * `src/@types/` を修正した際は本ファイルも追従してください。
+ * このファイルは `src/@types/*.d.ts` から `npm run types:generate` で生成した配布物です。
+ * 手で編集せず、`src/@types/` を直してから再生成してください。
+ * 同じ内容を npm パッケージ @wywy-llc/mf-invoice-api-types と GitHub Release の asset で配布します。
  *
  * 想定利用者: clasp でローカル開発する利用者(AGENTS.md のケースB)。
- * 自分のプロジェクトへコピーし、型補完・型チェックに使います。
- * ブラウザのGASエディタ(ケースA)はこのファイルを読み込みません。
+ * 型補完・型チェックに使います。ブラウザのGASエディタ(ケースA)はこのファイルを読み込みません。
  *
- * 配置と push:
- * - clasp の push 対象は既定で .js / .gs / .html と appsscript.json です。
- * - この .d.ts は push されませんが、srcDir の外に置くと確実です。
+ * 取得方法(どちらも同じ内容):
+ * - npm i -D @wywy-llc/mf-invoice-api-types し、tsconfig.json の compilerOptions.types に
+ *   "@wywy-llc/mf-invoice-api-types" を足す
+ * - https://github.com/wywy-llc/mf-invoice-api/releases の各版から mf-invoice-api.d.ts を取得し、
+ *   srcDir の外(例: types/)に置く
  *
  * ライブラリの追加方法(ケースB):
  * - 利用者側の appsscript.json の dependencies.libraries に記述します。
  * - userSymbol: MfInvoiceApi
  * - libraryId: 1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4
- * - version: GASライブラリのバージョン番号(clasp list-versions で確認)
+ * - version: GASライブラリのバージョン番号(README のバージョン対応表を参照)
  * - developmentMode: false
  *
  * 使い方の詳細: examples/agent-context/AGENTS.md を参照。
  */
+/// <reference types="google-apps-script" />
 declare namespace MfInvoiceApi {
   //== トップレベル関数(利用者側のコードから `MfInvoiceApi.xxx` で呼び出す) ==//
 
@@ -85,19 +87,13 @@ declare namespace MfInvoiceApi {
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  function showMfApiAuthDialog(
-    clientId: string,
-    clientSecret: string
-  ): void;
+  function showMfApiAuthDialog(clientId: string, clientSecret: string): void;
   /**
    * 認証URLを取得します。
    * @param {string} clientId クライアントID
    * @param {string} clientSecret クライアントシークレット
    */
-  function createMfAuthUrl(
-    clientId: string,
-    clientSecret: string
-  ): string;
+  function createMfAuthUrl(clientId: string, clientSecret: string): string;
   /**
    * リダイレクトURIを取得します。
    * @returns {string} リダイレクトURI
@@ -200,6 +196,7 @@ declare namespace MfInvoiceApi {
     readonly unpaid: '3'; // 未払い
     readonly transferred: '4'; // 振込済
   };
+
   export type PaymentStatus =
     (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
@@ -212,8 +209,8 @@ declare namespace MfInvoiceApi {
     readonly not_received: '1'; // 未受注
     readonly received: '2'; // 受注済
   };
-  export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
+  export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
   /**
    * 請求の期間絞込対象
    */
@@ -226,7 +223,6 @@ declare namespace MfInvoiceApi {
   };
   export type BillingRangeKey =
     (typeof BillingRangeKey)[keyof typeof BillingRangeKey];
-
   /**
    * 見積の期間絞込対象
    */
@@ -238,7 +234,6 @@ declare namespace MfInvoiceApi {
   };
   export type QuoteRangeKey =
     (typeof QuoteRangeKey)[keyof typeof QuoteRangeKey];
-
   /**
    * 税率
    */
@@ -252,34 +247,57 @@ declare namespace MfInvoiceApi {
     readonly ten_percent: 'ten_percent';
   };
   export type Excise = (typeof Excise)[keyof typeof Excise];
-
   /**
-   * サービスの基底クラス(各サービスが継承する内部インターフェース)
+   * サービスの基底クラス
    */
   interface ServiceBase {
+    /**
+     * リクエストを送信する
+     * @param reqUrl リクエストURL
+     * @param method リクエストメソッド
+     * @param payload リクエストボディ
+     * @returns
+     */
     fetch(
       reqUrl: string,
       method: GoogleAppsScript.URL_Fetch.HttpMethod,
       payload?: string
     ): GoogleAppsScript.URL_Fetch.HTTPResponse;
+    /**
+     * レスポンスを処理する
+     * @param res レスポンス
+     * @returns レスポンスのオブジェクト
+     */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     processResponse(res: GoogleAppsScript.URL_Fetch.HTTPResponse): any;
+    /**
+     * 認証情報を含んだリクエストヘッダーを取得する。
+     * @returns リクエストヘッダー
+     */
     getHeaders(): GoogleAppsScript.URL_Fetch.HttpHeaders;
   }
 
   //== billings(請求書API) ==//
 
   interface BillingService extends ServiceBase {
+    /**
+     * 請求書APIのベースURL
+     */
     baseUrl: string;
     /**
      * 請求書一覧の取得
      * @param {string} from 検索範囲_開始日
      * @param {string} to 検索範囲_終了日
-     * @param {string} query 検索文字列
+     * @param {string} query 検索文字列(URLエンコード済みの文字列を渡しても二重エンコードしない。
+     * ただし`50%20OFF`のようにエンコード形式と一致する生文字列は誤判定するため、`%`は`%25`にエスケープして渡す)
      * @param {number} page ページ番号
      * @param {number} perPage 1ページあたりの件数
      * @param {BillingRangeKey} rangeKey 検索範囲キー
-     * - billing_date: 請求日 / due_date: 支払期日 / sales_date: 売上日 / created_at: 作成日 / updated_at: 更新日
+     * - billing_date: 請求日
+     * - due_date: 支払期日
+     * - sales_date: 売上日
+     * - created_at: 作成日
+     * - updated_at : 更新日
      * @returns {MfInvoiceApi.BillingsResponse} 請求書レスポンス
      */
     getBillings(
@@ -294,8 +312,14 @@ declare namespace MfInvoiceApi {
      * 請求書一覧の全ページ取得
      * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
      * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
+     * @param {string} from 検索範囲_開始日
+     * @param {string} to 検索範囲_終了日
+     * @param {string} query 検索文字列(getBillingsと同じ扱い)
+     * @param {number} perPage 1ページあたりの件数
+     * @param {BillingRangeKey} rangeKey 検索範囲キー
+     * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
      * @returns {MfInvoiceApi.Billing[]} 全ページの請求書をページ順に連結した配列
-     * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形)
+     * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形。BillingsResponse.dataの宣言型BillingItemではない)
      */
     getAllBillings(
       from: string,
@@ -398,11 +422,15 @@ declare namespace MfInvoiceApi {
      * 見積書一覧の取得
      * @param {string} from 検索範囲_開始日
      * @param {string} to 検索範囲_終了日
-     * @param {string} query 検索文字列
+     * @param {string} query 検索文字列(URLエンコード済みの文字列を渡しても二重エンコードしない。
+     * ただし`50%20OFF`のようにエンコード形式と一致する生文字列は誤判定するため、`%`は`%25`にエスケープして渡す)
      * @param {number} page ページ番号
      * @param {number} perPage 1ページあたりのデータ数
      * @param {QuoteRangeKey} rangeKey 検索範囲_キー
-     * - quote_date: 見積日 / expired_date: 有効期限 / created_at: 作成日 / updated_at: 更新日
+     * - quote_date: 見積日
+     * - expired_date: 有効期限
+     * - created_at: 作成日
+     * - updated_at: 更新日
      * @param {MfInvoiceApi.QuoteListFilters} filters 取引先ID・見積書番号・ステータス・取引先名・タグでの絞込(queryを指定した場合はこれらは検索に使用されない)
      * @returns {MfInvoiceApi.QuotesResponse} 見積書レスポンス
      */
@@ -416,7 +444,16 @@ declare namespace MfInvoiceApi {
       filters?: MfInvoiceApi.QuoteListFilters
     ): MfInvoiceApi.QuotesResponse;
     /**
-     * 見積書一覧の全ページ取得(方式とoptionsはgetAllBillingsと同じ)
+     * 見積書一覧の全ページ取得
+     * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
+     * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
+     * @param {string} from 検索範囲_開始日
+     * @param {string} to 検索範囲_終了日
+     * @param {string} query 検索文字列(getQuotesと同じ扱い)
+     * @param {number} perPage 1ページあたりのデータ数
+     * @param {QuoteRangeKey} rangeKey 検索範囲_キー
+     * @param {MfInvoiceApi.QuoteListFilters} filters 取引先ID等での絞込(getQuotesと同じ扱い)
+     * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
      * @returns {MfInvoiceApi.Quote[]} 全ページの見積書をページ順に連結した配列
      */
     getAllQuotes(
@@ -531,7 +568,7 @@ declare namespace MfInvoiceApi {
     getPartners(page?: number, perPage?: number): MfInvoiceApi.PartnersResponse;
     /**
      * 取引先の作成
-     * @param {MfInvoiceApi.PartnerReqBody} partnerReqBody 取引先リクエストボディ
+     * @param {MfInvoiceApi.PartnerReqBody} 取引先リクエストボディ
      * @returns {MfInvoiceApi.Partner} 取引先
      */
     createNew(
@@ -669,6 +706,9 @@ declare namespace MfInvoiceApi {
   //== office(事業所API) ==//
 
   interface OfficeService extends ServiceBase {
+    /**
+     * baseUrl
+     */
     baseUrl: string;
     /**
      * 事業者情報の取得
@@ -701,6 +741,9 @@ declare namespace MfInvoiceApi {
   //== sentHistories(送付履歴API) ==//
 
   interface SentHistoryService extends ServiceBase {
+    /**
+     * baseUrl
+     */
     baseUrl: string;
     /**
      * 送付履歴一覧の取得
@@ -767,11 +810,6 @@ declare namespace MfInvoiceApi {
   /**
    * Billing
    * https://invoice.moneyforward.com/docs/api/v3/index.html#/schemas/Billing
-   *
-   * 注意(既知の齟齬): getBillings() の実際のレスポンスは本 interface (Billing) の配列だが、
-   * `BillingsResponse.data` の宣言型は `BillingItem[]` になっている(src/@types/mf-invoice-api.d.ts)。
-   * getAllBillings() の戻り値は本 interface の配列として宣言している。getBillingItems() は正しく BillingItem の一覧を返す。エージェントは README のサンプル出力
-   * (billings.data[0] の実データ形)を優先して扱うこと。
    */
   interface Billing {
     id: string;

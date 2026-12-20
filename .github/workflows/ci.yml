@@ -33,3 +33,10 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # examples の配布物が src/@types からの生成結果と一致し、型パッケージの版が root と同じかを確かめる
+      - name: Check generated types
+        run: npm run types:check
+
+      - name: Check types package contents
+        run: npm run types:generate && npm run types:check-pack

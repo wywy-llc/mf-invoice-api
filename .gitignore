@@ -2,6 +2,8 @@ node_modules
 dist/
 build/
 coverage/
+reports/
+.stryker-tmp/
 .DS_Store
 .clasp*.json
 *.tgz

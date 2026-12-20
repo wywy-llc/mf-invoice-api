@@ -23,6 +23,6 @@
     "src/**/*",
     "test/**/*",
     "rollup.config.mjs",
-    "vitest.config.ts"
+    "vitest.config.mts"
   ]
 }

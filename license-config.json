@@ -20,7 +20,7 @@
     "eslint.config.mjs",
     "rollup.config.mjs",
     "test",
-    "vitest.config.ts"
+    "vitest.config.mts"
   ],
   "license": "license-header.txt",
   "licenseFormats": {

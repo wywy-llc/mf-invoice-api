@@ -1,0 +1,75 @@
+name: Pages
+
+# AI エージェントが慣例の場所 (サイト直下の /llms.txt) から辿れるように、
+# llms 系ファイルと利用者向けの配布物を GitHub Pages で配信する。
+on:
+  push:
+    branches: [main]
+    paths:
+      - llms.txt
+      - llms-full.txt
+      - docs/reference.md
+      - examples/agent-context/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp llms.txt llms-full.txt _site/
+          cp docs/reference.md _site/reference.md
+          cp examples/agent-context/AGENTS.md examples/agent-context/mf-invoice-api.d.ts _site/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="ja">
+          <head>
+          <meta charset="utf-8">
+          <title>mf-invoice-api — AI エージェント向け資料</title>
+          <meta name="description" content="マネーフォワード クラウド請求書API v3 の Google Apps Script クライアント (MfInvoiceApi) の AI エージェント向け資料">
+          <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+          </head>
+          <body>
+          <h1>mf-invoice-api</h1>
+          <p>マネーフォワード クラウド請求書API v3 の Google Apps Script クライアントライブラリ (名前空間 <code>MfInvoiceApi</code>) の、AI コーディングエージェント向け資料です。</p>
+          <ul>
+          <li><a href="llms.txt">llms.txt</a> — 索引</li>
+          <li><a href="llms-full.txt">llms-full.txt</a> — 全文</li>
+          <li><a href="AGENTS.md">AGENTS.md</a> — 利用者プロジェクトへコピーする早見表</li>
+          <li><a href="mf-invoice-api.d.ts">mf-invoice-api.d.ts</a> — 公開関数と型の TypeScript 宣言</li>
+          <li><a href="reference.md">reference.md</a> — 全メソッドのリファレンス</li>
+          <li><a href="https://github.com/wywy-llc/mf-invoice-api">GitHub リポジトリ</a></li>
+          </ul>
+          </body>
+          </html>
+          EOF
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

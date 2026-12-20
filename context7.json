@@ -1,0 +1,20 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "mf-invoice-api (MfInvoiceApi)",
+  "description": "マネーフォワード クラウド請求書API v3 の Google Apps Script クライアントライブラリ。スクリプト ID で GAS プロジェクトに追加し、名前空間 MfInvoiceApi から使う",
+  "folders": ["docs", "examples"],
+  "excludeFolders": [
+    "src",
+    "test",
+    "coverage",
+    "dist",
+    "node_modules",
+    ".github"
+  ],
+  "excludeFiles": ["mf-invoice-api-document.yaml"],
+  "rules": [
+    "npm パッケージではなく GAS ライブラリとして使う。スクリプト ID 1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4 を追加し、名前空間 MfInvoiceApi から呼ぶ",
+    "クライアントは MfInvoiceApi.createClient(clientId, clientSecret) で作り、client.billings / quotes / partners / items / office / sentHistories を使う",
+    "Client ID と Client Secret はスクリプト プロパティに置き、コードに直書きしない"
+  ]
+}

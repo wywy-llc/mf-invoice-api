@@ -1,12 +1,14 @@
 {
   "compilerOptions": {
+    // GAS の V8 は private field (#x) と static field の宣言を構文エラーにする。
+    // ES2022 以上にすると TS がこれらを書き換えずに出力するため、es2020 に留める。
+    // 出典: https://developers.google.com/apps-script/guides/v8-runtime (V8 runtime limitations)
     "target": "es2020",
     "module": "es2020",
-    "lib": [
-      "es2020"
-    ],
+    // GAS の V8 の版は公開されていないため、型が許す組込み API も es2020 までにする
+    "lib": ["es2020"],
     "moduleResolution": "bundler",
-    "types": ["vitest/globals"],
+    "types": ["google-apps-script", "vitest/globals"],
     "outDir": "dist",
     "rootDir": ".",
     "strict": true,

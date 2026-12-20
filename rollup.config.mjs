@@ -18,7 +18,7 @@ export default {
         },
       },
     }),
-    typescript(),
+    typescript({ tsconfig: 'tsconfig.build.json' }),
   ],
   context: 'this',
 };

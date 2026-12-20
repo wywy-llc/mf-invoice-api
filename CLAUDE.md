@@ -18,9 +18,9 @@
 - `npm run lint:fix` — `eslint --fix` のみ
 - `npm run lint:ci` — `eslint` のみで書き換えない。CI が使う
 - `npm run format` — `prettier --write src/ test/`
-- `npm run typecheck` — `tsc --noEmit`
+- `npm run typecheck` — `tsc --noEmit` に加え、build 用の `tsconfig.build.json` (src だけ、テストの型なし) でも検査する
 - `npm test` — `vitest run`(coverage 常時有効)。1 ファイルだけ: `npx vitest run test/lib/date-util.test.ts`
-- `npm run build` — Rollup で `dist/` に出力する。`package.json` の `main` は `build/index.js` を指すが、実際の出力先は `dist/` である(既知の不整合。黙って直さない)
+- `npm run build` — Rollup で `dist/` に出力する。target は es2020 に留める (理由は `tsconfig.json` のコメント)。`package.json` の `main` は `build/index.js` を指すが、実際の出力先は `dist/` である(既知の不整合。黙って直さない)
 - `npm run deploy` — lint・test・build の後、**dev** の GAS プロジェクトへ `clasp push -f`。確認なしで実行してよい
 - `npm run deploy:prod` — 同じ手順で**本番**の GAS プロジェクトへ `clasp push`。本番への反映は戻せないため、実行前にユーザーに確認する
 - deploy 系には gitignore 済みの `.clasp-dev.json` / `.clasp-prod.json` とローカルの `clasp login` が要る

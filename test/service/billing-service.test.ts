@@ -181,9 +181,12 @@ describe('BillingService', () => {
       });
 
       it('1ページしかないと、fetchAllを呼ばずに1ページ目のdataを返す', () => {
+        // テストデータ: 1ページだけの一覧の応答
         const page = buildPage(1);
+        // モック: fetchが1ページ目を返す(fetchAllは呼ばれない想定)
         const { fetchAllMock } = stubUrlFetchPages([ok(page)]);
 
+        // 実行+検証: 1ページ目のdataだけを返し、fetchAllを呼ばない
         expect(
           billingService.getAllBillings('2024-06-01', '2024-06-30')
         ).toEqual(page.data);
@@ -191,7 +194,9 @@ describe('BillingService', () => {
       });
 
       it('concurrencyに2を渡して5ページあると、2・3ページ目と4・5ページ目の2回に分けてfetchAllする', () => {
+        // テストデータ: 5ページの一覧の各ページ応答
         const pages = Array.from({ length: 5 }, () => buildPage(5));
+        // モック: fetchが1ページ目、fetchAllが2・3ページ目と4・5ページ目を返す
         const { fetchAllMock } = stubUrlFetchPages(
           [ok(pages[0])],
           [
@@ -224,6 +229,7 @@ describe('BillingService', () => {
       });
 
       it('fetchAllで429になったページがあると、そのページだけを逐次に取り直してページ順を保つ', () => {
+        // テストデータ: 3ページの一覧の各ページ応答
         const pages = [buildPage(3), buildPage(3), buildPage(3)];
 
         // モック: 2ページ目がfetchAllで429になり、取り直しのfetchで成功する
@@ -253,6 +259,7 @@ describe('BillingService', () => {
 
     describe('異常系', () => {
       it('5xxが取り直しの上限を超えて続くと、"Request Failed !!. 503: ..."エラー', () => {
+        // テストデータ: 2ページの一覧の1ページ目の応答と、503の応答
         const page = buildPage(2);
         const unavailable = makeHttpResponse(503, 'Service Unavailable');
 
@@ -277,12 +284,15 @@ describe('BillingService', () => {
       });
 
       it('fetchAllで429・5xx以外の4xxになると、取り直さずに"Request Failed !!. 404: Not Found"エラー', () => {
+        // テストデータ: 2ページの一覧の1ページ目の応答
         const page = buildPage(2);
+        // モック: 2ページ目はfetchAllで404を返す
         const { fetchMock } = stubUrlFetchPages(
           [ok(page)],
           [[makeHttpResponse(404, 'Not Found')]]
         );
 
+        // 実行+検証: 取り直さずに例外にし、fetchは1ページ目の1回だけ
         expect(() =>
           billingService.getAllBillings('2024-06-01', '2024-06-30')
         ).toThrow('Request Failed !!. 404: Not Found');
@@ -290,12 +300,14 @@ describe('BillingService', () => {
       });
 
       it('1ページ目の応答にpaginationが無いと、2ページ目以降を捨てずに"Unexpected list response: pagination.total_pages is missing."エラー', () => {
-        // テストデータ: paginationを欠く1ページ目の応答
-        const page = buildPage(3);
-        stubUrlFetchPages([
-          makeHttpResponse(200, JSON.stringify({ data: page.data })),
-        ]);
+        // テストデータ: paginationを欠く1ページ目の応答(ファクトリーの応答からpaginationだけを除く)
+        const noPagination = JSON.stringify(buildPage(3), (key, value) =>
+          key === 'pagination' ? undefined : value
+        );
+        // モック: fetchがpaginationを欠く1ページ目を返す
+        stubUrlFetchPages([makeHttpResponse(200, noPagination)]);
 
+        // 実行+検証: 1ページ分の結果にせず例外にする
         expect(() =>
           billingService.getAllBillings('2024-06-01', '2024-06-30')
         ).toThrow(
@@ -304,9 +316,12 @@ describe('BillingService', () => {
       });
 
       it('fetchAllの応答本文が空だと、undefinedを連結せずに"Unexpected list response: data is not an array."エラー', () => {
+        // テストデータ: 2ページの一覧の1ページ目の応答
         const page = buildPage(2);
+        // モック: 2ページ目はfetchAllで空の本文を返す
         stubUrlFetchPages([ok(page)], [[makeHttpResponse(200, '')]]);
 
+        // 実行+検証: undefinedを連結せずに例外にする
         expect(() =>
           billingService.getAllBillings('2024-06-01', '2024-06-30')
         ).toThrow(

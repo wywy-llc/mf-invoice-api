@@ -287,7 +287,8 @@ declare namespace MfInvoiceApi {
      * 請求書一覧の全ページ取得
      * 1ページ目でtotal_pagesを得て、2ページ目以降をoptions.concurrency件ずつUrlFetchApp.fetchAllで並列に取得し、
      * ページ順にdataを連結して返す。429・5xxのページはそのページだけを逐次に取り直す(最大options.maxRetries回)。
-     * @returns {MfInvoiceApi.BillingsResponse['data']} 全ページの請求書をページ順に連結した配列
+     * @returns {MfInvoiceApi.Billing[]} 全ページの請求書をページ順に連結した配列
+     * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形)
      */
     getAllBillings(
       from: string,
@@ -296,7 +297,7 @@ declare namespace MfInvoiceApi {
       perPage?: number,
       rangeKey?: BillingRangeKey,
       options?: MfInvoiceApi.FetchAllPagesOptions
-    ): MfInvoiceApi.BillingsResponse['data'];
+    ): MfInvoiceApi.Billing[];
     /**
      * インボイス制度に対応した形式の請求書の作成
      * @param {MfInvoiceApi.BillingReqBody} billingReqBody 請求書リクエストボディ
@@ -762,7 +763,7 @@ declare namespace MfInvoiceApi {
    *
    * 注意(既知の齟齬): getBillings() の実際のレスポンスは本 interface (Billing) の配列だが、
    * `BillingsResponse.data` の宣言型は `BillingItem[]` になっている(src/@types/mf-invoice-api.d.ts)。
-   * getBillingItems() は正しく BillingItem の一覧を返す。エージェントは README のサンプル出力
+   * getAllBillings() の戻り値は本 interface の配列として宣言している。getBillingItems() は正しく BillingItem の一覧を返す。エージェントは README のサンプル出力
    * (billings.data[0] の実データ形)を優先して扱うこと。
    */
   interface Billing {

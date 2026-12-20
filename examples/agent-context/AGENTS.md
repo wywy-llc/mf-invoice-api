@@ -248,8 +248,8 @@ function getBillings() {
 
 ## 既知の注意点
 
-- `getBillings()` / `getQuotes()` 等の一覧系メソッドは全て `{ data: [...], pagination: {...} }` 形。`pagination.total_count` で総件数、`page` / `perPage` 引数でページング。全ページが要る時は `getAllBillings()` / `getAllQuotes()` を使う(全ページを並列に取得し、`data` を連結した配列を返す)。
-- `BillingsResponse.data` の宣言型は `.d.ts` 上 `BillingItem[]` だが、`getBillings()` の実際の要素は `Billing`(請求書本体)の形。エージェントがコード生成する際は本 README の実例の形を優先すること(`getBillingItems()` は正しく `BillingItem[]` を返す)。
+- `getBillings()` / `getQuotes()` 等の一覧系メソッドは、全ページを返す getAll 系 (`getAllBillings()` / `getAllQuotes()` / `partners.getAll()`) を除き `{ data: [...], pagination: {...} }` 形。`pagination.total_count` で総件数、`page` / `perPage` 引数でページング。全ページが要る時は `getAllBillings()` / `getAllQuotes()` を使う(全ページを並列に取得し、`data` を連結した配列を返す)。
+- `BillingsResponse.data` の宣言型は `.d.ts` 上 `BillingItem[]` だが、`getBillings()` の実際の要素は `Billing`(請求書本体)の形。エージェントがコード生成する際は本 README の実例の形を優先すること(`getAllBillings()` の戻り値は `Billing[]` と宣言している。`getBillingItems()` は正しく `BillingItem[]` を返す)。
 - `updatePaymentStatus` に渡せる値は3値のみ(未設定/未入金/入金済み)。未払い・振込済みはAPI側の自動計算のため直接指定不可。
 - 未認証状態で `createClient()` を呼ぶと即 `Error` を投げる(先に `showMfApiAuthDialog` での認証フローが必要)。
 - API呼び出しが成功すると実行ログに `Request success.` が出力される(動作確認の目印)。

@@ -4,8 +4,8 @@
 import { vi } from 'vitest';
 
 /**
- * service-base.ts の fetch/processResponse が参照する
- * getResponseCode/getContentText を持つ疑似 HTTPResponse を生成する
+ * service-base.ts の fetch/processResponse・全ページ取得の取り直しが参照する
+ * getResponseCode/getContentText/getHeaders を持つ疑似 HTTPResponse を生成する
  *
  * UrlFetchApp をモックせず、processResponse を直接検証したい場合に使う。
  *
@@ -15,12 +15,14 @@ import { vi } from 'vitest';
  */
 export function makeHttpResponse(
   responseCode: number,
-  body: string = ''
+  body: string = '',
+  headers: Record<string, string> = {}
 ): GoogleAppsScript.URL_Fetch.HTTPResponse {
-  // processResponse が参照する2メソッドのみ実装した部分モック(テストダブル)
+  // service-base.ts が参照する3メソッドのみ実装した部分モック(テストダブル)
   return {
     getResponseCode: () => responseCode,
     getContentText: () => body,
+    getHeaders: () => headers,
   } as GoogleAppsScript.URL_Fetch.HTTPResponse;
 }
 

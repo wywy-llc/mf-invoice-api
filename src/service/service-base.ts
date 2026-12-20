@@ -100,20 +100,28 @@ export class ServiceBase {
     /^(?:[A-Za-z0-9\-_.!~*'()]|%[0-9A-Fa-f]{2})*$/;
 
   /**
-   * 実行ログ用にURLの検索語(qパラメータの値)を伏せ字へ置き換える。
-   * 検索語は利用者が入力した内容そのもので、取引先名や金額を含みうるため、
+   * 実行ログで値を伏せるクエリパラメータ(検索語のqと、見積書一覧の絞込のpartner_name・document_number・tags)。
+   * 各種ID(partner_id)と状態(status)は追跡のために残す。
+   */
+  private static readonly MASKED_QUERY_PATTERN =
+    /([?&](?:q|partner_name|document_number|tags)=)[^&]+/g;
+
+  /**
+   * 実行ログ用にURLの検索語・絞込の値を伏せ字へ置き換える。
+   * これらは利用者が入力した内容そのもので、取引先名や金額を含みうるため、
    * リクエストの追跡に必要なURLの骨格だけを残して実行ログへ出力する。
    *
    * @param reqUrl リクエストURL
-   * @returns 検索語を伏せ字にしたURL
+   * @returns 検索語・絞込の値を伏せ字にしたURL
    */
   private static maskSearchQuery(reqUrl: string): string {
-    return reqUrl.replace(/([?&]q=)[^&]+/, '$1***');
+    return reqUrl.replace(ServiceBase.MASKED_QUERY_PATTERN, '$1***');
   }
 
   /**
-   * 全ページ取得で1回のfetchAllにまとめるリクエスト数の既定値。
-   * MFの公式ガイドの目安「エンドポイントごとに1秒3回まで」に合わせている。
+   * 全ページ取得で1回のfetchAllにまとめる(同時に送る)リクエスト数の既定値。
+   * MFの公式ガイドの目安「エンドポイントごとに1秒3回まで」に近づけるため3にしている。
+   * バッチの間に待ちは入れないので毎秒の回数は保証せず、目安を超えて返る429は取り直しで吸収する。
    */
   static readonly DEFAULT_FETCH_ALL_CONCURRENCY = 3;
 
@@ -128,6 +136,12 @@ export class ServiceBase {
   private static readonly RETRY_WAIT_MS = 1000;
 
   /**
+   * 応答のRetry-Afterに従って待つ時間の上限(ミリ秒)。
+   * GASの実行時間の上限(6分)の中で取り直しを続けられるよう、長いRetry-Afterでもここで頭打ちにする
+   */
+  private static readonly MAX_RETRY_WAIT_MS = 60000;
+
+  /**
    * 取り直しで回復しうる応答コードかどうか(429 Too Many Requests と 5xx)
    * @param responseCode 応答コード
    */
@@ -138,7 +152,7 @@ export class ServiceBase {
   /**
    * 送信前のリクエストURLを実行ログへ出力する(requestLogEnabledが有効な時のみ)
    * - 認証情報はヘッダー側のため、このログには出力されない
-   * - 利用者の入力そのものである検索語はマスクする(各種IDはログに残る)
+   * - 利用者の入力そのものである検索語・絞込の値はマスクする(各種IDはログに残る)
    * @param method リクエストメソッド
    * @param reqUrl リクエストURL
    */
@@ -379,7 +393,10 @@ export class ServiceBase {
    * 1ページ目を取得してtotal_pagesを得た後、2ページ目以降をconcurrency件ずつ
    * UrlFetchApp.fetchAllで並列に取得する。
    * - 429・5xxのページは、そのページだけを逐次に取り直す(待ち時間を挟み、最大maxRetries回)
-   * - それ以外の4xx、および取り直しても429・5xxのままのページはprocessResponseと同じ例外を投げる
+   * - それ以外の4xx、および取り直しても429・5xxのままのページは、processResponseの例外の文言に
+   *   ページ番号とURL(クエリを除く)を足して投げる
+   * - ページ数に上限は設けない(全件を返す契約のため)。ページ数が多いとGASの実行時間の上限(6分)に
+   *   当たりうるので、呼び出し側で期間を分けて呼ぶ
    * @param baseUrl リソースのベースURL
    * @param from 検索範囲_開始日
    * @param to 検索範囲_終了日
@@ -387,7 +404,7 @@ export class ServiceBase {
    * @param perPage 1ページあたりの件数
    * @param rangeKey 検索範囲キー
    * @param extraQuery 追加の絞込クエリ(値が空の場合は付与しない)
-   * @param options 並列数・取り直し回数
+   * @param options 並列数・取り直し回数(省略・nullの時は既定値)
    * @returns 全ページのdataをページ順に連結した配列
    */
   protected fetchAllPagesWithRange<E>(
@@ -398,12 +415,14 @@ export class ServiceBase {
     perPage: number,
     rangeKey: string,
     extraQuery?: Record<string, string | undefined>,
-    options: MfInvoiceApi.FetchAllPagesOptions = {}
+    options?: MfInvoiceApi.FetchAllPagesOptions | null
   ): E[] {
+    // GASの利用者はJavaScriptから呼ぶため、filtersと同じくnullも省略と同じに扱う
+    const opts = options ?? {};
     const concurrency =
-      options.concurrency ?? ServiceBase.DEFAULT_FETCH_ALL_CONCURRENCY;
+      opts.concurrency ?? ServiceBase.DEFAULT_FETCH_ALL_CONCURRENCY;
     const maxRetries =
-      options.maxRetries ?? ServiceBase.DEFAULT_FETCH_ALL_MAX_RETRIES;
+      opts.maxRetries ?? ServiceBase.DEFAULT_FETCH_ALL_MAX_RETRIES;
     if (!Number.isInteger(concurrency) || concurrency < 1) {
       throw new Error('concurrency must be an integer of 1 or more.');
     }
@@ -429,6 +448,7 @@ export class ServiceBase {
     const first = this.processWithRetry<ListResponse>(
       this.fetch(firstUrl, ReqMethod.get),
       firstUrl,
+      1,
       maxRetries
     );
     // 空本文やpaginationの欠けを黙って1ページ分の結果にせず、例外で知らせる
@@ -441,15 +461,17 @@ export class ServiceBase {
     const totalPages = first.pagination.total_pages;
 
     for (let start = 2; start <= totalPages; start += concurrency) {
-      const urls: string[] = [];
+      const pageNumbers: number[] = [];
       for (
         let page = start;
         page < start + concurrency && page <= totalPages;
         page++
       ) {
-        urls.push(urlOf(page));
+        pageNumbers.push(page);
       }
-      // アクセストークンの期限切れに追従させつつ、取得はバッチごとに1回に抑える
+      const urls = pageNumbers.map(urlOf);
+      // 認証ヘッダーはバッチごとに1回取り、fetchAllの全リクエストで共有する
+      // (アクセストークンの期限切れにはバッチ単位で追従する。取り直しのfetchは都度取る)
       const headers = this.getHeaders();
       const requests: GoogleAppsScript.URL_Fetch.URLFetchRequest[] = urls.map(
         url => {
@@ -466,7 +488,12 @@ export class ServiceBase {
       responses.forEach((res, i) => {
         pages.push(
           ServiceBase.listData(
-            this.processWithRetry<ListResponse>(res, urls[i], maxRetries),
+            this.processWithRetry<ListResponse>(
+              res,
+              urls[i],
+              pageNumbers[i],
+              maxRetries
+            ),
             urls[i]
           )
         );
@@ -491,15 +518,51 @@ export class ServiceBase {
   }
 
   /**
-   * GETの応答が429・5xxの間は待ち時間を挟んで同じURLを逐次に取り直し、最後の応答をprocessResponseで処理する
+   * n回目の取り直しの前に待つ時間(ミリ秒)を返す。
+   * 既定は n × RETRY_WAIT_MS で、応答のRetry-Afterが正の秒数で既定より長ければその秒数を待つ(MAX_RETRY_WAIT_MSで頭打ち)。
+   * 既定より短いRetry-Afterでは待ちを短くしない(取り直しの間隔を回数に応じて広げる既定の振る舞いを保つため)。
+   * HTTP日付の形のRetry-Afterは扱わず、既定の待ち時間にする
+   * @param res 取り直す前の応答
+   * @param attempt 何回目の取り直しか(1始まり)
+   * @returns 待ち時間(ミリ秒)
+   */
+  private static retryWaitMs(
+    res: GoogleAppsScript.URL_Fetch.HTTPResponse,
+    attempt: number
+  ): number {
+    const fallback = ServiceBase.RETRY_WAIT_MS * attempt;
+    // header名の大文字小文字は応答によって揺れるため、小文字にして探す
+    const headers: [string, unknown][] = Object.entries(res.getHeaders());
+    const retryAfter = headers.find(
+      ([name]) => name.toLowerCase() === 'retry-after'
+    )?.[1];
+    if (typeof retryAfter !== 'string' || !/^\d+$/.test(retryAfter.trim())) {
+      return fallback;
+    }
+    const seconds = Number(retryAfter.trim());
+    if (seconds <= 0) {
+      return fallback;
+    }
+    return Math.max(
+      fallback,
+      Math.min(seconds * 1000, ServiceBase.MAX_RETRY_WAIT_MS)
+    );
+  }
+
+  /**
+   * GETの応答が429・5xxの間は待ち時間を挟んで同じURLを逐次に取り直し、最後の応答をprocessResponseで処理する。
+   * 処理が例外になった時は、どのページで落ちたかが分かるよう文言にページ番号とURL(クエリを除く)を足して投げる
+   * (fetchAllで取ったページはfetch()を通らず、Request failedのログが出ないため)
    * @param res 最初の応答
    * @param reqUrl 取り直すリクエストURL
+   * @param page ページ番号(例外の文言用)
    * @param maxRetries 取り直しの上限回数
    * @returns レスポンスを処理した結果
    */
   private processWithRetry<T>(
     res: GoogleAppsScript.URL_Fetch.HTTPResponse,
     reqUrl: string,
+    page: number,
     maxRetries: number
   ): T {
     let current = res;
@@ -512,9 +575,16 @@ export class ServiceBase {
       console.warn(
         `Retry ${attempt}/${maxRetries} after ${current.getResponseCode()}: ${reqUrl.split('?')[0]}`
       );
-      Utilities.sleep(ServiceBase.RETRY_WAIT_MS * attempt);
+      Utilities.sleep(ServiceBase.retryWaitMs(current, attempt));
       current = this.fetch(reqUrl, ReqMethod.get);
     }
-    return this.processResponse(current) as T;
+    try {
+      return this.processResponse(current) as T;
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      // tsconfigのlibがes2020でErrorのcause引数を型に持たないため、元の例外の文言を引き継いで投げ直す
+      // eslint-disable-next-line preserve-caught-error
+      throw new Error(`${message} (page ${page}: ${reqUrl.split('?')[0]})`);
+    }
   }
 }

@@ -41,7 +41,8 @@ declare namespace MfInvoiceApi {
      * @param {number} perPage 1ページあたりの件数
      * @param {BillingRangeKey} rangeKey 検索範囲キー
      * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
-     * @returns {MfInvoiceApi.BillingsResponse['data']} 全ページの請求書をページ順に連結した配列
+     * @returns {MfInvoiceApi.Billing[]} 全ページの請求書をページ順に連結した配列
+     * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形。BillingsResponse.dataの宣言型BillingItemではない)
      */
     getAllBillings(
       from: string,
@@ -50,7 +51,7 @@ declare namespace MfInvoiceApi {
       perPage?: number,
       rangeKey?: BillingRangeKey,
       options?: MfInvoiceApi.FetchAllPagesOptions
-    ): MfInvoiceApi.BillingsResponse['data'];
+    ): MfInvoiceApi.Billing[];
     /**
      * インボイス制度に対応した形式の請求書の作成
      * @param {MfInvoiceApi.BillingReqBody} billingReqBody 請求書リクエストボディ

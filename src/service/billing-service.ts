@@ -56,7 +56,8 @@ export class BillingService extends ServiceBase {
    * @param {number} perPage 1ページあたりの件数
    * @param {BillingRangeKey} rangeKey 検索範囲キー
    * @param {MfInvoiceApi.FetchAllPagesOptions} options 並列数(concurrency、既定3)・取り直し回数(maxRetries、既定3)
-   * @returns {MfInvoiceApi.BillingsResponse['data']} 全ページの請求書をページ順に連結した配列
+   * @returns {MfInvoiceApi.Billing[]} 全ページの請求書をページ順に連結した配列
+   * (各要素はgetBillingsのdataの実際の要素と同じ請求書本体の形。BillingsResponse.dataの宣言型BillingItemではない)
    */
   getAllBillings(
     from: string,
@@ -65,13 +66,20 @@ export class BillingService extends ServiceBase {
     perPage: number = 100,
     rangeKey: BillingRangeKey = 'billing_date',
     options?: MfInvoiceApi.FetchAllPagesOptions
-  ): MfInvoiceApi.BillingsResponse['data'] {
+  ): MfInvoiceApi.Billing[] {
     if (!from || !to) {
       throw new Error('from and to are required.');
     }
-    return this.fetchAllPagesWithRange<
-      MfInvoiceApi.BillingsResponse['data'][number]
-    >(this.baseUrl, from, to, query, perPage, rangeKey, undefined, options);
+    return this.fetchAllPagesWithRange<MfInvoiceApi.Billing>(
+      this.baseUrl,
+      from,
+      to,
+      query,
+      perPage,
+      rangeKey,
+      undefined,
+      options
+    );
   }
 
   /**

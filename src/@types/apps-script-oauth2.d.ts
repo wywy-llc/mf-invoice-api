@@ -6,7 +6,7 @@
  * https://github.com/googleworkspace/apps-script-oauth2
  */
 declare namespace OAuth2 {
-  export declare function createService(service_name: string): OAuth2Service;
+  export function createService(service_name: string): OAuth2Service;
   /**
    * OAuth2Service
    */

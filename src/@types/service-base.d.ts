@@ -6,7 +6,7 @@ declare namespace MfInvoiceApi {
   /**
    * 入金ステータス
    */
-  export declare const PaymentStatus: {
+  export const PaymentStatus: {
     readonly default: '0'; // 未設定
     readonly not_payment: '1'; // 未入金
     readonly completed: '2'; // 入金済
@@ -20,7 +20,7 @@ declare namespace MfInvoiceApi {
   /**
    * 受注ステータス
    */
-  export declare const OrderStatus: {
+  export const OrderStatus: {
     readonly failure: '-1'; // 失注
     readonly default: '0'; // 未設定
     readonly not_received: '1'; // 未受注
@@ -31,7 +31,7 @@ declare namespace MfInvoiceApi {
   /**
    * 請求の期間絞込対象
    */
-  export declare const BillingRangeKey: {
+  export const BillingRangeKey: {
     readonly billing_date: 'billing_date'; // 請求日
     readonly due_date: 'due_date'; // 支払期日
     readonly sales_date: 'sales_date'; // 売上計上日
@@ -43,7 +43,7 @@ declare namespace MfInvoiceApi {
   /**
    * 見積の期間絞込対象
    */
-  export declare const QuoteRangeKey: {
+  export const QuoteRangeKey: {
     readonly quote_date: 'quote_date';
     readonly expired_date: 'expired_date';
     readonly created_at: 'created_at';
@@ -54,7 +54,7 @@ declare namespace MfInvoiceApi {
   /**
    * 税率
    */
-  export declare const Excise: {
+  export const Excise: {
     readonly untaxable: 'untaxable';
     readonly non_taxable: 'non_taxable';
     readonly tax_exemption: 'tax_exemption';
@@ -64,7 +64,7 @@ declare namespace MfInvoiceApi {
     readonly ten_percent: 'ten_percent';
   };
   export type Excise = (typeof Excise)[keyof typeof Excise];
-  export declare const ReqMethod: {
+  export const ReqMethod: {
     readonly get: 'get';
     readonly post: 'post';
     readonly put: 'put';

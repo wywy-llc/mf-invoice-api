@@ -1,6 +1,6 @@
 {
   "name": "@wywyjp/mf-invoice-api-types",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "TypeScript declarations for MfInvoiceApi, the Google Apps Script client for MoneyForward Cloud Invoice API v3 / マネーフォワード クラウド請求書API v3 GASライブラリの型宣言",
   "types": "index.d.ts",
   "files": [

@@ -69,7 +69,7 @@ GASエディタで以下を設定します。
 {
   "userSymbol": "MfInvoiceApi",
   "libraryId": "1kAOHBDg2JgIT2rRNKIK_x1iERg0Q4IF1uulKs7Q_g8jAn_Y75906TtQ4",
-  "version": "19",
+  "version": "20",
   "developmentMode": false
 }
 ```
@@ -80,7 +80,7 @@ GASエディタで以下を設定します。
 
 - `userSymbol` がコード上の名前空間になります。
 - `version` はGASライブラリのバージョン番号です。
-- `19` は 2026-08-01 時点の最新版です。
+- `20` は 2026-12-20 時点の最新版です。
 - GitHubのリリースタグ(`v1.2.0` 等)とは別の番号です。
 - 対応関係は[バージョン対応表](#バージョン対応表)を参照してください。
 - `developmentMode` は `false` のままにしてください。
@@ -352,9 +352,10 @@ npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyj
 | GAS版番号 | semver | npm |
 | --- | --- | --- |
 | 19 | v1.1.0 / v1.2.0 | 未公開 |
+| 20 | v2.0.0 | v2.0.0 |
 
-- 19 が現在の最新版で、v1.2.0 は文書のみの更新です。
-- 型宣言の npm での配布は 19 より後の版から始まります。
+- 20 が現在の最新版です。v1.2.0 は文書のみの更新です。
+- 型宣言の npm での配布は v2.0.0 から始まります。
 
 運用ルールは以下のとおりです。
 

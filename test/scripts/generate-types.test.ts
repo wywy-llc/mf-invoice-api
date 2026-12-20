@@ -10,6 +10,7 @@ import {
   findDrift,
   generateDistTypes,
   readTypeSources,
+  syncPackageVersion,
   type TypeSource,
 } from '../../scripts/generate-types';
 import {
@@ -193,8 +194,25 @@ describe('findDrift', () => {
 
   it('型パッケージの版が root と違うと、版のずれを示す文を返す', () => {
     expect(findDrift({ ...ok, packageVersion: '1.1.0' })).toEqual([
-      'packages/mf-invoice-api-types/package.json の version (1.1.0) が root の version (1.2.0) と違う',
+      'packages/mf-invoice-api-types/package.json の version (1.1.0) が root の version (1.2.0) と違う。npm run types:generate を実行して commit する',
     ]);
+  });
+});
+
+describe('syncPackageVersion', () => {
+  it('root の version を写し、ほかの項目と並びを保つ', () => {
+    const before = JSON.stringify({
+      name: '@wywyjp/mf-invoice-api-types',
+      version: '1.1.0',
+      types: 'index.d.ts',
+    });
+
+    expect(syncPackageVersion(before, '1.3.0')).toBe(`{
+  "name": "@wywyjp/mf-invoice-api-types",
+  "version": "1.3.0",
+  "types": "index.d.ts"
+}
+`);
   });
 });
 

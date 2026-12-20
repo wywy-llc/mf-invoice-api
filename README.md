@@ -345,13 +345,16 @@ function fetchOfficeInfo() {
 
 ## バージョン対応表
 
-GASライブラリの版番号と semver(リリースタグ)、型宣言の npm パッケージの対応です。
+GASライブラリの版番号と semver(リリースタグ)、型宣言の npm パッケージの版の対応です。
 `appsscript.json` に書く番号は左列の値です。
-npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyjp/mf-invoice-api-types) の版です。
+npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyjp/mf-invoice-api-types) の版で、semver と同じ値です。
 
-| GAS版番号 | semver | npm | 備考 |
-| --- | --- | --- | --- |
-| 19 | v1.1.0 / v1.2.0 | なし | 現在の最新版(v1.2.0は文書のみの更新)。型宣言の配布開始前 |
+| GAS版番号 | semver | npm |
+| --- | --- | --- |
+| 19 | v1.1.0 / v1.2.0 | 未公開 |
+
+- 19 が現在の最新版で、v1.2.0 は文書のみの更新です。
+- 型宣言の npm での配布は 19 より後の版から始まります。
 
 運用ルールは以下のとおりです。
 
@@ -359,7 +362,7 @@ npm 列は [`@wywyjp/mf-invoice-api-types`](https://www.npmjs.com/package/@wywyj
 - 新しいGAS版を作成したら、この表に1行追加してください。
 - ドキュメントのみの変更ではGAS版番号を上げません。
 - その場合は semver だけを更新し、既存行に併記してください。
-- tag を push すると、同じ版の型宣言が npm に公開され、Release に添付されます。npm 列にはその版を書いてください。
+- tag を push すると、tag と同じ版の型宣言が npm に公開され、Release に添付されます。npm 列には semver と同じ値を書いてください。
 
 ## その他のサンプルコード
 

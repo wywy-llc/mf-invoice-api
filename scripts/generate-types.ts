@@ -5,7 +5,8 @@
 /**
  * src/@types/*.d.ts から配布用の統合型宣言を生成する。
  *
- * - `node scripts/generate-types.ts`: examples/agent-context と packages/mf-invoice-api-types へ書く
+ * - `node scripts/generate-types.ts`: examples/agent-context と packages/mf-invoice-api-types へ書き、
+ *   型パッケージの package.json の version に root の version を写す(型パッケージの版は手で書かない)
  * - `node scripts/generate-types.ts --check`: commit 済みの配布物と生成結果の差、および型パッケージと root の版の差を検出し、差があれば exit 1
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -242,10 +243,19 @@ export function findDrift(input: {
   }
   if (input.rootVersion !== input.packageVersion) {
     problems.push(
-      `packages/mf-invoice-api-types/package.json の version (${input.packageVersion}) が root の version (${input.rootVersion}) と違う`
+      `packages/mf-invoice-api-types/package.json の version (${input.packageVersion}) が root の version (${input.rootVersion}) と違う。npm run types:generate を実行して commit する`
     );
   }
   return problems;
+}
+
+/** 型パッケージの package.json の本文に root の version を写した本文を返す */
+export function syncPackageVersion(
+  packageJsonText: string,
+  rootVersion: string
+): string {
+  const pkg = JSON.parse(packageJsonText) as Record<string, unknown>;
+  return `${JSON.stringify({ ...pkg, version: rootVersion }, null, 2)}\n`;
 }
 
 function readVersion(packageJsonPath: string): string {
@@ -282,6 +292,15 @@ async function main(args: readonly string[]): Promise<number> {
     writeFileSync(output, generated);
     console.log(`wrote ${path.relative(ROOT, output)}`);
   }
+  const packageJsonPath = path.join(PACKAGE_DIR, 'package.json');
+  writeFileSync(
+    packageJsonPath,
+    syncPackageVersion(
+      readFileSync(packageJsonPath, 'utf8'),
+      readVersion(path.join(ROOT, 'package.json'))
+    )
+  );
+  console.log(`wrote ${path.relative(ROOT, packageJsonPath)} (version)`);
   return 0;
 }
 

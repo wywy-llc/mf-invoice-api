@@ -26,7 +26,7 @@
 - `npm run types:check-pack` — 型パッケージの `npm pack --dry-run` の中身が `.d.ts`・`package.json`・`README.md`・`LICENSE`・`AGENTS.md`・`llms.txt`・`llms-full.txt` だけかを確かめる。先に `types:generate` が要る
 - `npm run build` — Rollup で `dist/` に出力する。target は es2020 に留める (理由は `tsconfig.json` のコメント)。`package.json` の `main` は `build/index.js` を指すが、実際の出力先は `dist/` である(既知の不整合。黙って直さない)
 - `npm run deploy` — lint・test・build の後、**dev** の GAS プロジェクトへ `clasp push -f`。確認なしで実行してよい
-- `npm run deploy:prod` — 同じ手順で**本番**の GAS プロジェクトへ `clasp push`。本番への反映は戻せないため、実行前にユーザーに確認する
+- `npm run deploy:prod` — 同じ手順で**本番**の GAS プロジェクトへ `clasp push -f`。clasp は `-f` が無いと manifest の上書きを確認し、対話できない shell (`!` の前置など) では `Skipping push.` を出して push しないため付けている。本番への反映は戻せないため、実行前にユーザーに確認する
 - deploy 系には gitignore 済みの `.clasp-dev.json` / `.clasp-prod.json` とローカルの `clasp login` が要る
 - pre-commit(`.husky/pre-commit`): `lint-staged`(eslint --fix・prettier、`src/**/*.ts` は `vitest related --run`)→ `tsc --noEmit`
 - CI(`.github/workflows/ci.yml`): push・PR で `typecheck` → `lint:ci` → `test` → `types:check` → `types:check-pack`
@@ -44,7 +44,7 @@
 
 npm 側の設定 (package の Settings): trusted publisher に `wywy-llc/mf-invoice-api` の `release.yml` を `npm publish` 許可で登録してある。Publishing access は 2FA 必須で、2FA を迂回する token を拒む。手で公開する時は、利用者が security key の 2FA で `npm publish` する。
 
-GAS ライブラリの版: `npm run deploy:prod` (実行前にユーザーに確認する) の後、利用者が GAS エディタでデプロイを作って版番号を得る。その後、README の対応表と、README・`llms-full.txt`・`examples/agent-context/AGENTS.md` の `"version"` を新しい版番号にして `npm run types:generate` を打つ。
+GAS ライブラリの版: `npm run deploy:prod` (実行前にユーザーに確認する) の後、利用者が GAS エディタでデプロイを作って版番号を得る。デプロイは「新バージョン」で作る。既存の版を選んだまま保存すると新しい code が版に入らない (版 20 は版 19 と同じ code になった)。版を作ったら、本番の scriptId と `"rootDir":"."` を書いた `.clasp.json` を置いた別 dir で `clasp pull --versionNumber <版>` を打ち、取った `index.js` が `dist/index.js` と一致するかを確かめる (repo 直下で pull すると `dist/` を上書きする)。その後、README の対応表と、README・`llms-full.txt`・`examples/agent-context/AGENTS.md` の `"version"` を新しい版番号にして `npm run types:generate` を打つ。
 
 ## 構成
 

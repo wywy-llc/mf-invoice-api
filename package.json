@@ -1,6 +1,6 @@
 {
   "name": "mf-invoice-api",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "マネーフォワード クラウド請求書API v3 GASクライアント",
   "main": "build/index.js",
@@ -27,7 +27,7 @@
     "types:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-types.ts --check",
     "types:check-pack": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-types-pack.ts",
     "deploy": "npm run lint && npm run test && npm run build && ncp .clasp-dev.json .clasp.json && clasp push -f",
-    "deploy:prod": "npm run lint && npm run test && npm run build && ncp .clasp-prod.json .clasp.json && clasp push",
+    "deploy:prod": "npm run lint && npm run test && npm run build && ncp .clasp-prod.json .clasp.json && clasp push -f",
     "prepare": "husky"
   },
   "engines": {
